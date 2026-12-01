@@ -235,9 +235,16 @@ class LibraryCrudTest extends TestCase
         ])->assertRedirect(route('books.show', $book));
         $this->assertDatabaseHas('reviews', ['id' => $review->id, 'user_id' => $member->id, 'stars' => 4]);
 
-        $this->post(route('borrowing-requests.store'), ['book_id' => $book->id])
+        $member->cartItems()->create([
+            'book_id' => $book->id,
+            'quantity' => 1,
+        ]);
+        $this->post(route('borrowing-requests.store'))
             ->assertRedirect();
-        $request = BorrowingRequest::query()->where('user_id', $member->id)->where('book_id', $book->id)->firstOrFail();
+        $request = BorrowingRequest::query()
+            ->where('user_id', $member->id)
+            ->whereHas('items', fn ($query) => $query->where('book_id', $book->id))
+            ->firstOrFail();
 
         $this->actingAs($admin);
         $this->get(route('borrowing-requests.index'))
@@ -264,11 +271,14 @@ class LibraryCrudTest extends TestCase
         ]);
         $book = $this->createBook();
         $book->update(['title' => 'Searchable Volume']);
-        BorrowingRequest::query()->create([
+        $request = BorrowingRequest::query()->create([
             'user_id' => $member->id,
-            'book_id' => $book->id,
             'status' => 'pending',
             'requested_at' => now(),
+        ]);
+        $request->items()->create([
+            'book_id' => $book->id,
+            'quantity' => 1,
         ]);
 
         $this->actingAs($admin)
@@ -277,7 +287,7 @@ class LibraryCrudTest extends TestCase
                 ->component('BorrowingRequests/Index')
                 ->where('filters.search', 'morgan searchable')
                 ->has('requests.data', 1)
-                ->where('requests.data.0.book.title', 'Searchable Volume'));
+                ->where('requests.data.0.items.0.book.title', 'Searchable Volume'));
 
         $this->get(route('borrowing-requests.index', ['search' => 'searchable volume']))
             ->assertInertia(fn (Assert $page) => $page
@@ -299,11 +309,14 @@ class LibraryCrudTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('error');
 
-        BorrowingRequest::query()->create([
+        $request = BorrowingRequest::query()->create([
             'user_id' => $member->id,
-            'book_id' => $book->id,
             'status' => 'returned',
             'requested_at' => now(),
+        ]);
+        $request->items()->create([
+            'book_id' => $book->id,
+            'quantity' => 1,
         ]);
 
         $this->delete(route('books.destroy', $book))
