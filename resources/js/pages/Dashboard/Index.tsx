@@ -1,4 +1,3 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import {
@@ -36,105 +35,105 @@ export default function Dashboard({
 }: DashboardProps) {
     const metrics = isAdmin
         ? [
-            {
-                label: 'Books in catalogue',
-                value: stats.totalBooks,
-                icon: BookOpen,
-                note: 'Available library titles',
-            },
-            {
-                label: 'Library members',
-                value: stats.totalMembers,
-                icon: Users,
-                note: 'Registered accounts',
-            },
-            {
-                label: 'Pending requests',
-                value: stats.pendingRequests,
-                icon: Clock3,
-                note: 'Waiting for review',
-            },
-            {
-                label: 'Books borrowed',
-                value: stats.borrowedBooks,
-                icon: BookCheck,
-                note: 'Currently on loan',
-            },
-        ]
+              {
+                  label: 'Books in catalogue',
+                  value: stats.totalBooks,
+                  icon: BookOpen,
+                  note: 'Available library titles',
+              },
+              {
+                  label: 'Library members',
+                  value: stats.totalMembers,
+                  icon: Users,
+                  note: 'Registered accounts',
+              },
+              {
+                  label: 'Pending requests',
+                  value: stats.pendingRequests,
+                  icon: Clock3,
+                  note: 'Waiting for review',
+              },
+              {
+                  label: 'Books borrowed',
+                  value: stats.borrowedBooks,
+                  icon: BookCheck,
+                  note: 'Currently on loan',
+              },
+          ]
         : [
-            {
-                label: 'My requests',
-                value: stats.totalRequests,
-                icon: ClipboardList,
-                note: 'Your borrowing activity',
-            },
-            {
-                label: 'Awaiting approval',
-                value: stats.pendingRequests,
-                icon: Clock3,
-                note: 'Requests under review',
-            },
-            {
-                label: 'Books borrowed',
-                value: stats.borrowedBooks,
-                icon: BookCheck,
-                note: 'Currently on loan',
-            },
-            {
-                label: 'Reviews written',
-                value: stats.totalReviews,
-                icon: Star,
-                note: 'Your shared feedback',
-            },
-        ];
+              {
+                  label: 'My requests',
+                  value: stats.totalRequests,
+                  icon: ClipboardList,
+                  note: 'Your borrowing activity',
+              },
+              {
+                  label: 'Awaiting approval',
+                  value: stats.pendingRequests,
+                  icon: Clock3,
+                  note: 'Requests under review',
+              },
+              {
+                  label: 'Books borrowed',
+                  value: stats.borrowedBooks,
+                  icon: BookCheck,
+                  note: 'Currently on loan',
+              },
+              {
+                  label: 'Reviews written',
+                  value: stats.totalReviews,
+                  icon: Star,
+                  note: 'Your shared feedback',
+              },
+          ];
 
     const actions = isAdmin
         ? [
-            {
-                title: 'Review borrowing requests',
-                description: `${stats.pendingRequests ?? 0} requests waiting for review`,
-                href: route('borrowing-requests.index'),
-                icon: ClipboardList,
-                label: 'Manage requests',
-            },
-            {
-                title: 'Add a new book',
-                description: 'Expand your library collection',
-                href: route('books.create'),
-                icon: Plus,
-                label: 'Add book',
-            },
-            {
-                title: 'Manage members',
-                description: 'View and update user accounts',
-                href: route('users.index'),
-                icon: Users,
-                label: 'View members',
-            },
-            {
-                title: 'Member reviews',
-                description: 'Read feedback from your readers',
-                href: route('reviews.index'),
-                icon: Star,
-                label: 'View reviews',
-            },
-        ]
+              {
+                  title: 'Review borrowing requests',
+                  description: `${stats.pendingRequests ?? 0} requests waiting for review`,
+                  href: route('borrowing-requests.index'),
+                  icon: ClipboardList,
+                  label: 'Manage requests',
+              },
+              {
+                  title: 'Add a new book',
+                  description: 'Expand your library collection',
+                  href: route('books.create'),
+                  icon: Plus,
+                  label: 'Add book',
+              },
+              {
+                  title: 'Manage members',
+                  description: 'View and update user accounts',
+                  href: route('users.index'),
+                  icon: Users,
+                  label: 'View members',
+              },
+              {
+                  title: 'Member reviews',
+                  description: 'Read feedback from your readers',
+                  href: route('reviews.index'),
+                  icon: Star,
+                  label: 'View reviews',
+              },
+          ]
         : [
-            {
-                title: 'My borrowing requests',
-                description: 'Check your request status and due dates',
-                href: route('borrowing-requests.mine'),
-                icon: ClipboardList,
-                label: 'View requests',
-            },
-            {
-                title: 'Explore the catalogue',
-                description: 'Discover a book for your next read',
-                href: route('books.index'),
-                icon: BookOpen,
-                label: 'Browse books',
-            },
-        ];
+              {
+                  title: 'My borrowing requests',
+                  description: 'Check your request status and due dates',
+                  href: route('borrowing-requests.mine'),
+                  icon: ClipboardList,
+                  label: 'View requests',
+              },
+              {
+                  title: 'Explore the catalogue',
+                  description: 'Discover a book for your next read',
+                  href: route('books.index'),
+                  icon: BookOpen,
+                  label: 'Browse books',
+              },
+          ];
 
     return (
         <AppLayout>
@@ -142,11 +141,23 @@ export default function Dashboard({
 
             <main className="min-h-screen space-y-8 bg-background p-4 text-foreground transition-colors duration-200 sm:p-6 lg:p-8">
                 {/* Welcome Banner */}
-                <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#541F32] px-6 py-9 text-white shadow-sm sm:px-9 sm:py-11">
-                    <div className="absolute -right-12 -top-20 -z-10 size-64 rounded-full border-[35px] border-white/5" />
-                    <div className="absolute -bottom-28 right-36 -z-10 size-64 rounded-full bg-[#A3264B]/30 blur-2xl" />
+                <section
+                    className="relative isolate flex min-h-[300px] items-center overflow-hidden rounded-[2rem] bg-[#541F32] bg-cover bg-center px-6 py-10 text-white shadow-sm sm:min-h-[340px] sm:px-9 sm:py-12 lg:px-12"
+                    style={{
+                        backgroundImage: `
+                            linear-gradient(
+                                90deg,
+                                rgba(45, 12, 27, 0.96) 0%,
+                                rgba(84, 31, 50, 0.88) 48%,
+                                rgba(84, 31, 50, 0.40) 100%
+                            ),
+                            url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85')
+                        `,
+                    }}
+                >
+                    <div className="absolute -right-12 -top-20 -z-10 size-64 rounded-full border-[35px] border-white/10" />
 
-                    <div className="relative max-w-2xl">
+                    <div className="relative z-10 max-w-2xl">
                         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#F4C9D2]">
                             ABCL Library Management System
                         </p>
@@ -155,7 +166,7 @@ export default function Dashboard({
                             Welcome back, {userName}.
                         </h1>
 
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
                             {isAdmin
                                 ? 'Keep your library running smoothly. Here is an overview of your collection and daily operations.'
                                 : 'Your next great read might be waiting for you. Keep track of your borrowing activity and explore the collection.'}
@@ -169,27 +180,6 @@ export default function Dashboard({
                             Explore the catalogue
                             <ArrowRight className="size-4" />
                         </Link>
-                    </div>
-
-                    {/* Decorative Book */}
-                    <div className="absolute bottom-0 right-8 hidden h-52 w-36 rotate-6 rounded-t-xl border border-white/20 bg-[#FCE9ED] p-3 shadow-2xl sm:block lg:right-24">
-                        <div className="flex h-full flex-col justify-between border border-[#A3264B]/20 p-3 text-[#541F32]">
-                            <div>
-                                <div className="h-1 w-8 bg-[#A3264B]" />
-                                <p className="mt-4 font-serif text-xl leading-tight">
-                                    Stories
-                                    <br />
-                                    live here.
-                                </p>
-                            </div>
-
-                            <div>
-                                <div className="h-px w-full bg-[#A3264B]/30" />
-                                <p className="mt-2 text-[8px] font-semibold uppercase tracking-[0.2em]">
-                                    ABCL Library
-                                </p>
-                            </div>
-                        </div>
                     </div>
                 </section>
 
@@ -240,10 +230,11 @@ export default function Dashboard({
                                         </div>
 
                                         <span
-                                            className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${index % 2 === 0
-                                                ? 'bg-primary/10 text-primary'
-                                                : 'bg-secondary text-secondary-foreground'
-                                                }`}
+                                            className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${
+                                                index % 2 === 0
+                                                    ? 'bg-primary/10 text-primary'
+                                                    : 'bg-secondary text-secondary-foreground'
+                                            }`}
                                         >
                                             <Icon className="size-5" />
                                         </span>

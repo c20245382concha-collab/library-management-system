@@ -1,4 +1,3 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
@@ -41,10 +40,10 @@ function dateLabel(value?: string | null): string {
     return Number.isNaN(date.getTime())
         ? '—'
         : date.toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        });
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+          });
 }
 
 function statusStyle(status: string) {
@@ -136,29 +135,29 @@ export default function BorrowingRequestsIndex({
             label: 'Pending Requests',
             value: counts.pending,
             icon: Clock3,
-            iconStyle: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
-            accent: 'border-l-amber-400',
+            iconStyle:
+                'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
         },
         {
             label: 'Approved Requests',
             value: counts.approved,
             icon: Check,
-            iconStyle: 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300',
-            accent: 'border-l-sky-400',
+            iconStyle:
+                'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300',
         },
         {
             label: 'Currently Borrowed',
             value: counts.borrowed,
             icon: BookOpen,
-            iconStyle: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
-            accent: 'border-l-violet-400',
+            iconStyle:
+                'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
         },
         {
             label: 'Returned Books',
             value: counts.returned,
             icon: RotateCcw,
-            iconStyle: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-            accent: 'border-l-emerald-400',
+            iconStyle:
+                'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
         },
     ];
 
@@ -214,7 +213,9 @@ export default function BorrowingRequestsIndex({
                 )}
 
                 {!['pending', 'approved', 'borrowed'].includes(item.status) && (
-                    <span className="text-xs text-muted-foreground">No actions</span>
+                    <span className="text-xs text-muted-foreground">
+                        No actions
+                    </span>
                 )}
             </div>
         );
@@ -226,23 +227,37 @@ export default function BorrowingRequestsIndex({
 
             <main className="min-h-screen bg-background px-4 py-7 text-foreground md:px-8 md:py-10">
                 <div className="mx-auto max-w-7xl space-y-8">
-                    {/* Page heading */}
-                    <header className="relative overflow-hidden rounded-3xl bg-[#762f43] px-6 py-8 text-white shadow-lg shadow-[#762f43]/10 md:px-9 md:py-10">
-                        <div className="absolute -right-10 -top-20 size-64 rounded-full border-[35px] border-white/5" />
-                        <div className="absolute -bottom-24 right-48 size-52 rounded-full bg-[#a65c70]/20 blur-2xl" />
+                    {/* Page Heading / Hero Banner */}
+                    <header
+                        className="relative isolate overflow-hidden rounded-[2rem] bg-[#541F32] bg-cover bg-center px-6 py-8 text-white shadow-sm md:px-9 md:py-10"
+                        style={{
+                            backgroundImage: `
+                                linear-gradient(
+                                    90deg,
+                                    rgba(45, 12, 27, 0.96) 0%,
+                                    rgba(84, 31, 50, 0.88) 48%,
+                                    rgba(84, 31, 50, 0.40) 100%
+                                ),
+                                url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85')
+                            `,
+                        }}
+                    >
+                        <div className="absolute -right-10 -top-20 -z-10 size-64 rounded-full border-[35px] border-white/5" />
+
+                        <div className="absolute -bottom-24 right-48 -z-10 size-52 rounded-full bg-[#A3264B]/30 blur-2xl" />
 
                         <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                            <div>
-                                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#e8c5ce]">
+                            <div className="max-w-2xl">
+                                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#F4C9D2]">
                                     <BookOpen className="size-4" />
-                                    ABCL Library Management
+                                    ABCL Library
                                 </div>
 
-                                <h1 className="mt-3 font-serif text-3xl font-bold md:text-4xl">
+                                <h1 className="mt-3 font-serif text-3xl md:text-4xl lg:text-5xl">
                                     Borrowing Requests
                                 </h1>
 
-                                <p className="mt-2 max-w-xl text-sm leading-6 text-white/70">
+                                <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
                                     Review member requests, manage book circulation,
                                     and keep track of borrowing transactions.
                                 </p>
@@ -250,7 +265,7 @@ export default function BorrowingRequestsIndex({
 
                             <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-sm">
                                 <div className="flex size-11 items-center justify-center rounded-xl bg-white/10">
-                                    <Users className="size-5 text-[#f4dce0]" />
+                                    <Users className="size-5 text-[#F4C9D2]" />
                                 </div>
                                 <div>
                                     <p className="text-2xl font-bold">
@@ -264,7 +279,6 @@ export default function BorrowingRequestsIndex({
                         </div>
                     </header>
 
-
                     {/* Statistics */}
                     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {statistics.map((stat) => (
@@ -272,7 +286,8 @@ export default function BorrowingRequestsIndex({
                                 key={stat.label}
                                 className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                                 style={{
-                                    backgroundImage: `linear-gradient(rgba(40, 20, 28, 0.78), rgba(40, 20, 28, 0.88)), url('/images/statBg.png')`,
+                                    backgroundImage:
+                                        "linear-gradient(rgba(40, 20, 28, 0.78), rgba(40, 20, 28, 0.88)), url('/images/statBg.png')",
                                     backgroundSize: 'cover',
                                     backgroundPosition: 'center',
                                 }}
@@ -298,7 +313,6 @@ export default function BorrowingRequestsIndex({
                         ))}
                     </section>
 
-
                     {/* Request records */}
                     <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
                         <div className="flex flex-col gap-5 border-b border-border p-5 md:flex-row md:items-center md:justify-between md:p-7">
@@ -323,7 +337,9 @@ export default function BorrowingRequestsIndex({
                                     <input
                                         type="search"
                                         value={search}
-                                        onChange={(event) => setSearch(event.target.value)}
+                                        onChange={(event) =>
+                                            setSearch(event.target.value)
+                                        }
                                         placeholder="Search member, book, status, or ID..."
                                         aria-label="Search borrowing requests"
                                         className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
@@ -354,12 +370,24 @@ export default function BorrowingRequestsIndex({
                             <table className="w-full min-w-[900px] text-left text-sm">
                                 <thead className="bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
                                     <tr>
-                                        <th className="px-6 py-4 font-semibold">Member</th>
-                                        <th className="px-6 py-4 font-semibold">Book</th>
-                                        <th className="px-6 py-4 font-semibold">Requested</th>
-                                        <th className="px-6 py-4 font-semibold">Due Date</th>
-                                        <th className="px-6 py-4 font-semibold">Status</th>
-                                        <th className="px-6 py-4 text-right font-semibold">Actions</th>
+                                        <th className="px-6 py-4 font-semibold">
+                                            Member
+                                        </th>
+                                        <th className="px-6 py-4 font-semibold">
+                                            Book
+                                        </th>
+                                        <th className="px-6 py-4 font-semibold">
+                                            Requested
+                                        </th>
+                                        <th className="px-6 py-4 font-semibold">
+                                            Due Date
+                                        </th>
+                                        <th className="px-6 py-4 font-semibold">
+                                            Status
+                                        </th>
+                                        <th className="px-6 py-4 text-right font-semibold">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
 
@@ -376,7 +404,8 @@ export default function BorrowingRequestsIndex({
                                                     </div>
                                                     <div>
                                                         <p className="font-semibold text-card-foreground">
-                                                            {item.user?.name ?? 'Unknown member'}
+                                                            {item.user?.name ??
+                                                                'Unknown member'}
                                                         </p>
                                                         <p className="mt-0.5 text-xs text-muted-foreground">
                                                             {item.user?.email ?? '—'}
@@ -416,7 +445,10 @@ export default function BorrowingRequestsIndex({
 
                                     {requests.data.length === 0 && (
                                         <tr>
-                                            <td colSpan={6} className="px-6 py-16 text-center">
+                                            <td
+                                                colSpan={6}
+                                                className="px-6 py-16 text-center"
+                                            >
                                                 <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                                                     <BookOpen className="size-6" />
                                                 </div>
@@ -447,7 +479,8 @@ export default function BorrowingRequestsIndex({
                                             </div>
                                             <div className="min-w-0">
                                                 <p className="truncate font-semibold text-card-foreground">
-                                                    {item.user?.name ?? 'Unknown member'}
+                                                    {item.user?.name ??
+                                                        'Unknown member'}
                                                 </p>
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {item.user?.email ?? '—'}
@@ -518,18 +551,21 @@ export default function BorrowingRequestsIndex({
                                 aria-label="Pagination"
                                 className="flex flex-wrap gap-2 border-t border-border px-5 py-4 md:px-6"
                             >
-                                {requests.links.map((link, index) => (
+                                {requests.links.map((link, index) =>
                                     link.url ? (
                                         <Link
                                             key={`${link.label}-${index}`}
                                             href={paginationHref(link.url)}
                                             preserveScroll
-                                            className={`rounded-lg border px-3 py-2 text-sm transition ${link.active
-                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                : 'border-border text-muted-foreground hover:bg-muted'
-                                                }`}
+                                            className={`rounded-lg border px-3 py-2 text-sm transition ${
+                                                link.active
+                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    : 'border-border text-muted-foreground hover:bg-muted'
+                                            }`}
                                         >
-                                            {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
+                                            {link.label
+                                                .replace(/&laquo;|&raquo;/g, '')
+                                                .trim()}
                                         </Link>
                                     ) : (
                                         <span
@@ -537,10 +573,12 @@ export default function BorrowingRequestsIndex({
                                             aria-disabled="true"
                                             className="rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground opacity-40"
                                         >
-                                            {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
+                                            {link.label
+                                                .replace(/&laquo;|&raquo;/g, '')
+                                                .trim()}
                                         </span>
-                                    )
-                                ))}
+                                    ),
+                                )}
                             </nav>
                         )}
                     </section>

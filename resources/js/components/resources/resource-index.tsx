@@ -1,4 +1,3 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
@@ -40,7 +39,6 @@ export interface ResourceIndexProps {
     averageRating?: number;
     totalReviews?: number;
 }
-
 
 function rowsFrom(items: ResourceIndexProps['items']): Row[] {
     return Array.isArray(items) ? items : items.data;
@@ -160,13 +158,13 @@ function formatAvailability(row: Row): {
 
     return availableCopies > 0
         ? {
-            label: `${availableCopies} ${availableCopies === 1 ? 'copy' : 'copies'} available`,
-            available: true,
-        }
+              label: `${availableCopies} ${availableCopies === 1 ? 'copy' : 'copies'} available`,
+              available: true,
+          }
         : {
-            label: 'Currently unavailable',
-            available: false,
-        };
+              label: 'Currently unavailable',
+              available: false,
+          };
 }
 
 export default function ResourceIndex({
@@ -196,13 +194,75 @@ export default function ResourceIndex({
         delete: `${resource}.destroy`,
     };
 
+    // Identify resource type
     const isBookCatalogue =
+        resource === 'books' ||
         title.toLowerCase().includes('book') ||
         rows.some(
             (row) =>
                 'cover_image' in row ||
                 'available_copies' in row,
         );
+
+    const isAuthorResource = resource === 'authors';
+    const isPublisherResource = resource === 'publishers';
+    const isGenreResource = resource === 'genres';
+    const isUserResource = resource === 'users';
+    const isReviewResource = resource === 'reviews';
+    const isSystemReviewResource = resource === 'system-reviews';
+
+    // Resource-specific hero photographs
+    const heroImage = isBookCatalogue
+        ? 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1800&q=85'
+        : isAuthorResource
+          ? 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1800&q=85'
+          : isPublisherResource
+            ? 'https://images.unsplash.com/photo-1504270997636-07ddfbd48945?auto=format&fit=crop&w=1800&q=85'
+            : isGenreResource
+              ? 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85'
+              : isUserResource
+                ? 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=85'
+                : isReviewResource
+                  ? 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
+                  : isSystemReviewResource
+                    ? 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=85'
+                    : null;
+
+    // Resource-specific hero titles
+    const heroTitle = isBookCatalogue
+        ? 'Explore the Collection'
+        : isAuthorResource
+          ? 'Meet the Authors'
+          : isPublisherResource
+            ? 'Our Publishing Partners'
+            : isGenreResource
+              ? 'Explore Book Genres'
+              : isUserResource
+                ? 'Our Library Community'
+                : isReviewResource
+                  ? 'Reader Reviews'
+                  : isSystemReviewResource
+                    ? 'Community Feedback'
+                    : title;
+
+    // Resource-specific hero descriptions
+    const heroDescription =
+        description ??
+        (isBookCatalogue
+            ? 'Discover stories, knowledge, and new perspectives from our library collection.'
+            : isAuthorResource
+              ? 'Discover the creative minds behind the stories, ideas, and knowledge in our library.'
+              : isPublisherResource
+                ? 'Explore the publishers who bring books, stories, and knowledge to our library.'
+                : isGenreResource
+                  ? 'Explore different genres, discover your favorite reading styles, and find your next great read.'
+                  : isUserResource
+                    ? 'Manage library members and keep our reading community connected.'
+                    : isReviewResource
+                      ? 'Explore reader feedback, ratings, and reviews to discover what our library community thinks about its books.'
+                      : isSystemReviewResource
+                        ? 'See how library users rate their experience and share feedback to help us improve our library services.'
+                        : `Manage and organize your library ${title.toLowerCase()}.`);
 
     function searchItems(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -277,11 +337,28 @@ export default function ResourceIndex({
             <Head title={title} />
 
             <main className="min-h-screen space-y-7 bg-background p-4 text-foreground transition-colors duration-300 sm:p-6 lg:p-8">
+                {/* Page Heading / Hero Banner */}
+                <header
+                    className="relative isolate overflow-hidden rounded-[2rem] bg-[#541F32] bg-cover bg-center px-6 py-8 text-white shadow-sm sm:px-9 sm:py-10 lg:px-12"
+                    style={
+                        heroImage
+                            ? {
+                                  backgroundImage: `
+                                      linear-gradient(
+                                          90deg,
+                                          rgba(45, 12, 27, 0.96) 0%,
+                                          rgba(84, 31, 50, 0.88) 48%,
+                                          rgba(84, 31, 50, 0.40) 100%
+                                      ),
+                                      url('${heroImage}')
+                                  `,
+                              }
+                            : undefined
+                    }
+                >
+                    <div className="absolute -right-10 -top-16 -z-10 size-52 rounded-full border-[30px] border-white/5" />
 
-                {/* Page Heading */}
-                <header className="relative overflow-hidden rounded-[2rem] bg-[#541F32] px-6 py-8 text-white shadow-sm sm:px-9 sm:py-10">
-                    <div className="absolute -right-10 -top-16 size-52 rounded-full border-[30px] border-white/5" />
-                    <div className="absolute -bottom-24 right-36 size-48 rounded-full bg-[#A3264B]/30 blur-2xl" />
+                    <div className="absolute -bottom-24 right-36 -z-10 size-48 rounded-full bg-[#A3264B]/30 blur-2xl" />
 
                     <div className="relative flex flex-wrap items-end justify-between gap-6">
                         <div className="max-w-2xl">
@@ -290,16 +367,11 @@ export default function ResourceIndex({
                             </p>
 
                             <h1 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl">
-                                {isBookCatalogue
-                                    ? 'Explore the Collection'
-                                    : title}
+                                {heroTitle}
                             </h1>
 
-                            <p className="mt-3 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
-                                {description ??
-                                    (isBookCatalogue
-                                        ? 'Discover stories, knowledge, and new perspectives from our library collection.'
-                                        : `Manage and organize your library ${title.toLowerCase()}.`)}
+                            <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
+                                {heroDescription}
                             </p>
                         </div>
 
@@ -332,10 +404,23 @@ export default function ResourceIndex({
                                 <div>
                                     <p className="text-xl text-yellow-500">
                                         {'★'.repeat(
-                                            Math.max(0, Math.min(5, Math.round(averageRating ?? 0)))
+                                            Math.max(
+                                                0,
+                                                Math.min(
+                                                    5,
+                                                    Math.round(averageRating ?? 0),
+                                                ),
+                                            ),
                                         )}
                                         {'☆'.repeat(
-                                            5 - Math.max(0, Math.min(5, Math.round(averageRating ?? 0)))
+                                            5 -
+                                                Math.max(
+                                                    0,
+                                                    Math.min(
+                                                        5,
+                                                        Math.round(averageRating ?? 0),
+                                                    ),
+                                                ),
                                         )}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
@@ -423,24 +508,24 @@ export default function ResourceIndex({
 
                                     const genres = Array.isArray(row.genres)
                                         ? row.genres
-                                            .map((genre) => {
-                                                if (
-                                                    typeof genre === 'object' &&
-                                                    genre !== null
-                                                ) {
-                                                    return String(
-                                                        (
-                                                            genre as Record<
-                                                                string,
-                                                                unknown
-                                                            >
-                                                        ).genre_name ?? '',
-                                                    );
-                                                }
+                                              .map((genre) => {
+                                                  if (
+                                                      typeof genre === 'object' &&
+                                                      genre !== null
+                                                  ) {
+                                                      return String(
+                                                          (
+                                                              genre as Record<
+                                                                  string,
+                                                                  unknown
+                                                              >
+                                                          ).genre_name ?? '',
+                                                      );
+                                                  }
 
-                                                return '';
-                                            })
-                                            .filter(Boolean)
+                                                  return '';
+                                              })
+                                              .filter(Boolean)
                                         : [];
 
                                     return (
@@ -466,7 +551,7 @@ export default function ResourceIndex({
                                                             <p className="mt-4 font-serif text-xl leading-tight">
                                                                 {String(
                                                                     row.title ??
-                                                                    'Library Book',
+                                                                        'Library Book',
                                                                 )}
                                                             </p>
                                                         </div>
@@ -480,10 +565,11 @@ export default function ResourceIndex({
                                                 {/* Availability Badge */}
                                                 <div className="absolute right-3 top-3">
                                                     <span
-                                                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-semibold shadow-sm ${availability.available
-                                                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                                                            : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
-                                                            }`}
+                                                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-semibold shadow-sm ${
+                                                            availability.available
+                                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                                                : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
+                                                        }`}
                                                     >
                                                         <CheckCircle2 className="size-3" />
                                                         {availability.available
@@ -514,7 +600,7 @@ export default function ResourceIndex({
 
                                                 <p className="mt-2 text-sm text-muted-foreground">
                                                     {row.author &&
-                                                        typeof row.author === 'object'
+                                                    typeof row.author === 'object'
                                                         ? `By ${String((row.author as Record<string, unknown>).name ?? 'Unknown author')}`
                                                         : 'Author information unavailable'}
                                                 </p>
@@ -524,16 +610,17 @@ export default function ResourceIndex({
                                                         Publisher:{' '}
                                                         <span className="font-medium text-foreground">
                                                             {row.publisher &&
-                                                                typeof row.publisher === 'object'
+                                                            typeof row.publisher ===
+                                                                'object'
                                                                 ? String(
-                                                                    (
-                                                                        row.publisher as Record<
-                                                                            string,
-                                                                            unknown
-                                                                        >
-                                                                    ).publisher_name ??
-                                                                    '—',
-                                                                )
+                                                                      (
+                                                                          row.publisher as Record<
+                                                                              string,
+                                                                              unknown
+                                                                          >
+                                                                      ).publisher_name ??
+                                                                          '—',
+                                                                  )
                                                                 : '—'}
                                                         </span>
                                                     </p>
@@ -542,7 +629,8 @@ export default function ResourceIndex({
                                                         Publication year:{' '}
                                                         <span className="font-medium text-foreground">
                                                             {String(
-                                                                row.publication_year ?? '—',
+                                                                row.publication_year ??
+                                                                    '—',
                                                             )}
                                                         </span>
                                                     </p>
@@ -623,7 +711,7 @@ export default function ResourceIndex({
                                                     {column.render
                                                         ? column.render(row)
                                                         : ratingValue(row, column.key) ??
-                                                        cellValue(row, column.key)}
+                                                          cellValue(row, column.key)}
                                                 </td>
                                             ))}
 
@@ -668,7 +756,7 @@ export default function ResourceIndex({
                                                     {column.render
                                                         ? column.render(row)
                                                         : ratingValue(row, column.key) ??
-                                                        cellValue(row, column.key)}
+                                                          cellValue(row, column.key)}
                                                 </dd>
                                             </div>
                                         ))}
@@ -695,16 +783,17 @@ export default function ResourceIndex({
                         aria-label="Pagination"
                         className="flex flex-wrap items-center justify-center gap-2 pt-2"
                     >
-                        {links.map((link, index) => (
+                        {links.map((link, index) =>
                             link.url ? (
                                 <Link
                                     key={`${link.label}-${index}`}
                                     href={paginationHref(link.url)}
                                     preserveScroll
-                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
-                                        }`}
+                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${
+                                        link.active
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
+                                    }`}
                                 >
                                     {link.label
                                         .replace(/&laquo;|&raquo;/g, '')
@@ -720,8 +809,8 @@ export default function ResourceIndex({
                                         .replace(/&laquo;|&raquo;/g, '')
                                         .trim()}
                                 </span>
-                            )
-                        ))}
+                            ),
+                        )}
                     </nav>
                 )}
             </main>
