@@ -1,4 +1,3 @@
-
 import { useLayoutEffect, useRef } from 'react';
 import { usePage } from '@inertiajs/react';
 import {
@@ -8,6 +7,7 @@ import {
     FolderOpen,
     LayoutGrid,
     MessageSquare,
+    ShoppingCart,
     Tags,
     Users,
     UserRound,
@@ -82,6 +82,11 @@ export function AppSidebar() {
                 },
             ]
             : [
+                {
+                    title: 'My Cart',
+                    url: '/cart',
+                    icon: ShoppingCart,
+                },
                 {
                     title: 'My Requests',
                     url: '/my-borrowing-requests',

@@ -4,12 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BorrowingRequest extends Model
 {
     protected $fillable = [
         'user_id',
-        'book_id',
         'approved_by',
         'status',
         'requested_at',
@@ -35,16 +35,13 @@ class BorrowingRequest extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function book(): BelongsTo
-    {
-        return $this->belongsTo(Book::class);
-    }
-
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'approved_by'
-        );
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(BorrowingRequestItem::class);
     }
 }

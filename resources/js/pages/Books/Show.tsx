@@ -98,12 +98,16 @@ export default function BookShow({
 
     function requestBook(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        requestForm.post(route('borrowing-requests.store'));
+        requestForm.post(route('borrowing-requests.store'), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     function deleteReview(reviewId: number) {
         if (window.confirm('Are you sure you want to delete your review?')) {
-            router.delete(route('reviews.destroy', reviewId));
+            router.delete(route('reviews.destroy', reviewId), {
+                onSuccess: () => router.reload(),
+            });
         }
     }
 

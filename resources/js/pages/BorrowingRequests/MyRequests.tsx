@@ -1,7 +1,6 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { paginationHref } from '@/lib/pagination';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowRight,
     BookOpen,
@@ -9,24 +8,38 @@ import {
     Clock3,
     Library,
     RotateCcw,
+    XCircle,
 } from 'lucide-react';
+
+interface RequestBook {
+    id: number;
+    title: string;
+    author?: { name: string };
+    publisher?: { publisher_name: string };
+}
+
+interface RequestBookItem {
+    id: number;
+    book_id: number;
+    quantity: number;
+    book?: RequestBook | null;
+}
 
 interface RequestItem {
     id: number;
     status: string;
     requested_at?: string;
     due_date?: string | null;
-    book?: {
-        id: number;
-        title: string;
-        author?: { name: string };
-        publisher?: { publisher_name: string };
-    };
+    items?: RequestBookItem[];
 }
 
 interface RequestPage {
     data: RequestItem[];
-    links?: Array<{ url: string | null; label: string; active: boolean }>;
+    links?: Array<{
+        url: string | null;
+        label: string;
+        active: boolean;
+    }>;
 }
 
 function dateLabel(value?: string | null): string {
@@ -55,6 +68,8 @@ function statusStyle(status: string) {
             return 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300';
         case 'rejected':
             return 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300';
+        case 'cancelled':
+            return 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
         default:
             return 'border-border bg-muted text-muted-foreground';
     }
@@ -68,6 +83,86 @@ function StatusBadge({ status }: { status: string }) {
             <span className="mr-2 size-1.5 rounded-full bg-current" />
             {status}
         </span>
+    );
+}
+
+function getItems(item: RequestItem) {
+    return item.items ?? [];
+}
+
+function getTotalCopies(item: RequestItem) {
+    return getItems(item).reduce(
+        (total, bookItem) => total + bookItem.quantity,
+        0,
+    );
+}
+
+function RequestBooks({ item }: { item: RequestItem }) {
+    const books = getItems(item);
+
+    if (books.length === 0) {
+        return (
+            <p className="text-sm text-muted-foreground">
+                No book details available.
+            </p>
+        );
+    }
+
+    return (
+        <div className="space-y-3">
+            {books.map((bookItem) => (
+                <div
+                    key={bookItem.id}
+                    className="flex items-start gap-3 rounded-xl border border-border bg-background p-3"
+                >
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <BookOpen className="size-5" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                        {bookItem.book ? (
+                            <Link
+                                href={route('books.show', bookItem.book.id)}
+                                className="break-words font-serif text-base font-bold text-card-foreground transition hover:text-primary"
+                            >
+                                {bookItem.book.title}
+                            </Link>
+                        ) : (
+                            <p className="font-serif text-base font-bold text-card-foreground">
+                                Unknown Book
+                            </p>
+                        )}
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {bookItem.book?.author?.name ?? 'Unknown author'}
+                        </p>
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {bookItem.book?.publisher?.publisher_name ??
+                                'Unknown publisher'}
+                        </p>
+                    </div>
+
+                    <span className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-bold text-primary">
+                        × {bookItem.quantity}
+                    </span>
+                </div>
+            ))}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-medium text-muted-foreground">
+                <span>
+                    {books.length}{' '}
+                    {books.length === 1 ? 'book title' : 'book titles'}
+                </span>
+
+                <span>
+                    {getTotalCopies(item)}{' '}
+                    {getTotalCopies(item) === 1
+                        ? 'total copy'
+                        : 'total copies'}
+                </span>
+            </div>
+        </div>
     );
 }
 
@@ -86,6 +181,10 @@ export default function MyBorrowingRequests({
 
     const returnedCount = requests.data.filter(
         (item) => item.status === 'returned',
+    ).length;
+
+    const cancelledCount = requests.data.filter(
+        (item) => item.status === 'cancelled',
     ).length;
 
     const statistics = [
@@ -108,12 +207,34 @@ export default function MyBorrowingRequests({
             style: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
         },
         {
-            label: 'Returned Books',
+            label: 'Returned Requests',
             value: returnedCount,
             icon: RotateCcw,
             style: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
         },
+        {
+            label: 'Cancelled Requests',
+            value: cancelledCount,
+            icon: XCircle,
+            style: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+        },
     ];
+
+    function cancelRequest(requestId: number) {
+        const confirmed = window.confirm(
+            `Are you sure you want to cancel borrowing request #${requestId}? This action cannot be undone.`,
+        );
+
+        if (!confirmed) return;
+
+        router.patch(
+            route('borrowing-requests.cancel', requestId),
+            {},
+            {
+                preserveScroll: true,
+            },
+        );
+    }
 
     return (
         <AppLayout>
@@ -155,7 +276,7 @@ export default function MyBorrowingRequests({
                     </header>
 
                     {/* Statistics */}
-                    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                         {statistics.map((stat) => (
                             <div
                                 key={stat.label}
@@ -193,7 +314,7 @@ export default function MyBorrowingRequests({
                                 </h2>
 
                                 <p className="mt-1 text-sm text-muted-foreground">
-                                    View the details and current status of your requests.
+                                    View all books and quantities included in your requests.
                                 </p>
                             </div>
 
@@ -209,68 +330,69 @@ export default function MyBorrowingRequests({
                                         key={item.id}
                                         className="p-5 transition hover:bg-muted/50 md:p-7"
                                     >
-                                        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                                            {/* Book information */}
-                                            <div className="flex min-w-0 gap-4">
-                                                <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                                                    <BookOpen className="size-7" />
+                                        <div className="flex flex-col gap-5">
+                                            {/* Request heading */}
+                                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                                <div>
+                                                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                        Borrowing Transaction
+                                                    </p>
+
+                                                    <h3 className="mt-1 font-serif text-xl font-bold text-card-foreground">
+                                                        Request #{item.id}
+                                                    </h3>
                                                 </div>
 
-                                                <div className="min-w-0">
-                                                    {item.book ? (
-                                                        <Link
-                                                            href={route('books.show', item.book.id)}
-                                                            className="font-serif text-lg font-bold text-card-foreground transition hover:text-primary"
-                                                        >
-                                                            {item.book.title}
-                                                        </Link>
-                                                    ) : (
-                                                        <h3 className="font-serif text-lg font-bold text-card-foreground">
-                                                            Unknown Book
-                                                        </h3>
-                                                    )}
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <StatusBadge status={item.status} />
 
-                                                    <p className="mt-1 text-sm text-muted-foreground">
-                                                        {item.book?.author?.name ?? 'Unknown author'}
-                                                    </p>
-
-                                                    <p className="mt-1 text-xs text-muted-foreground">
-                                                        {item.book?.publisher?.publisher_name ?? 'Unknown publisher'}
-                                                    </p>
-
-                                                    <p className="mt-2 text-xs font-medium text-muted-foreground">
-                                                        Request #{item.id}
-                                                    </p>
+                                                    {item.status.toLowerCase() ===
+                                                        'pending' && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    cancelRequest(item.id)
+                                                                }
+                                                                className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950"
+                                                            >
+                                                                <XCircle className="size-4" />
+                                                                Cancel Request
+                                                            </button>
+                                                        )}
                                                 </div>
                                             </div>
 
+                                            {/* Requested books */}
+                                            <div>
+                                                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                    Books in this request
+                                                </p>
+
+                                                <RequestBooks item={item} />
+                                            </div>
+
                                             {/* Request details */}
-                                            <div className="flex flex-wrap items-center gap-5 md:justify-end">
-                                                <div className="min-w-[110px]">
+                                            <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
+                                                <div>
                                                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                                         <CalendarDays className="size-3.5" />
-                                                        Requested
+                                                        Requested Date
                                                     </p>
+
                                                     <p className="mt-1 text-sm font-semibold text-foreground">
                                                         {dateLabel(item.requested_at)}
                                                     </p>
                                                 </div>
 
-                                                <div className="min-w-[110px]">
+                                                <div>
                                                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                                         <Clock3 className="size-3.5" />
                                                         Due Date
                                                     </p>
+
                                                     <p className="mt-1 text-sm font-semibold text-foreground">
                                                         {dateLabel(item.due_date)}
                                                     </p>
-                                                </div>
-
-                                                <div className="md:min-w-[110px]">
-                                                    <p className="mb-2 text-xs text-muted-foreground">
-                                                        Current Status
-                                                    </p>
-                                                    <StatusBadge status={item.status} />
                                                 </div>
                                             </div>
                                         </div>
@@ -308,15 +430,15 @@ export default function MyBorrowingRequests({
                                 aria-label="Pagination"
                                 className="flex flex-wrap gap-2 border-t border-border px-5 py-4 md:px-7"
                             >
-                                {requests.links.map((link, index) => (
+                                {requests.links.map((link, index) =>
                                     link.url ? (
                                         <Link
                                             key={`${link.label}-${index}`}
                                             href={paginationHref(link.url)}
                                             preserveScroll
                                             className={`rounded-lg border px-3 py-2 text-sm transition ${link.active
-                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                : 'border-border text-muted-foreground hover:bg-muted'
+                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    : 'border-border text-muted-foreground hover:bg-muted'
                                                 }`}
                                         >
                                             {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
@@ -329,8 +451,8 @@ export default function MyBorrowingRequests({
                                         >
                                             {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
                                         </span>
-                                    )
-                                ))}
+                                    ),
+                                )}
                             </nav>
                         )}
                     </section>

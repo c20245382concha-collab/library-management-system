@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, BookOpen, Check, ChevronDown, FileText, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
@@ -133,9 +133,13 @@ export default function ResourceForm({
         event.preventDefault();
 
         if (editing) {
-            form.put(route(`${resource}.update`, recordId));
+            form.put(route(`${resource}.update`, recordId), {
+                onSuccess: () => router.reload(),
+            });
         } else {
-            form.post(route(`${resource}.store`));
+            form.post(route(`${resource}.store`), {
+                onSuccess: () => router.reload(),
+            });
         }
     }
 

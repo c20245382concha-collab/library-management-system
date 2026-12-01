@@ -17,7 +17,9 @@ interface Author {
 export default function AuthorShow({ author }: { author: Author }) {
     function deleteAuthor() {
         if (window.confirm(`Delete ${author.name}?`)) {
-            router.delete(route('authors.destroy', author.id));
+            router.delete(route('authors.destroy', author.id), {
+                onSuccess: () => router.reload(),
+            });
         }
     }
 

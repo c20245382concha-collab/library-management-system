@@ -1,7 +1,7 @@
 
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Transition } from '@headlessui/react';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { Mail, ShieldCheck, UserRound } from 'lucide-react';
 
@@ -37,7 +37,9 @@ export default function Profile({
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        patch(route('profile.update'));
+        patch(route('profile.update'), {
+            onSuccess: () => router.reload(),
+        });
     };
 
     return (

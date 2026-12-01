@@ -17,18 +17,25 @@ class BorrowingRequestService
         $search = $search !== null ? trim($search) : null;
 
         return BorrowingRequest::query()
-            ->with(['user', 'book', 'approver'])
+            ->with([
+                'user',
+                'approver',
+                'items.book.author',
+                'items.book.publisher',
+            ])
             ->when($search, function ($query, $search) {
-                $like = '%' . mb_strtolower($search) . '%';
+                $like = '%'.mb_strtolower($search).'%';
 
                 $query->where(function ($query) use ($search, $like) {
                     $query->whereHas('user', function ($query) use ($like) {
                         $query->whereRaw('LOWER(name) LIKE ?', [$like])
                             ->orWhereRaw('LOWER(email) LIKE ?', [$like]);
-                    })->orWhereHas('book', function ($query) use ($like) {
-                        $query->whereRaw('LOWER(title) LIKE ?', [$like])
-                            ->orWhereRaw('LOWER(isbn) LIKE ?', [$like]);
-                    })->orWhereRaw('LOWER(status) LIKE ?', [$like]);
+                    })
+                        ->orWhereHas('items.book', function ($query) use ($like) {
+                            $query->whereRaw('LOWER(title) LIKE ?', [$like])
+                                ->orWhereRaw('LOWER(isbn) LIKE ?', [$like]);
+                        })
+                        ->orWhereRaw('LOWER(status) LIKE ?', [$like]);
 
                     if (ctype_digit($search)) {
                         $query->orWhere('id', (int) $search);
@@ -45,43 +52,134 @@ class BorrowingRequestService
         int $perPage = 10
     ): LengthAwarePaginator {
         return BorrowingRequest::query()
-            ->with(['book.author', 'book.publisher'])
+            ->with([
+                'items.book.author',
+                'items.book.publisher',
+            ])
             ->where('user_id', $userId)
-            ->latest()
+            ->latest('requested_at')
             ->paginate($perPage)
             ->withQueryString();
     }
 
+    /**
+     * Submit one grouped borrowing request.
+     */
     public function submit(int $userId, array $data): BorrowingRequest
     {
         return DB::transaction(function () use ($userId, $data) {
-            $book = Book::query()
+            $items = collect($data['items'] ?? [])
+                ->groupBy('book_id')
+                ->map(function ($group) {
+                    return [
+                        'book_id' => (int) $group->first()['book_id'],
+                        'quantity' => (int) $group->sum('quantity'),
+                    ];
+                })
+                ->values();
+
+            if ($items->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'items' => 'Your cart is empty.',
+                ]);
+            }
+
+            $bookIds = $items->pluck('book_id')
+                ->unique()
+                ->sort()
+                ->values();
+
+            $books = Book::query()
+                ->whereIn('id', $bookIds)
+                ->orderBy('id')
                 ->lockForUpdate()
-                ->findOrFail($data['book_id']);
+                ->get()
+                ->keyBy('id');
 
-            if ($book->available_copies < 1) {
+            if ($books->count() !== $bookIds->count()) {
                 throw ValidationException::withMessages([
-                    'book_id' => 'This book currently has no available copies.',
+                    'items' => 'One or more selected books no longer exist.',
                 ]);
             }
 
-            $existingRequest = BorrowingRequest::query()
-                ->where('user_id', $userId)
-                ->where('book_id', $book->id)
-                ->whereIn('status', ['pending', 'approved', 'borrowed'])
-                ->exists();
+            foreach ($items as $item) {
+                $book = $books->get($item['book_id']);
 
-            if ($existingRequest) {
-                throw ValidationException::withMessages([
-                    'book_id' => 'You already have an active request for this book.',
-                ]);
+                if ($item['quantity'] < 1) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Book quantities must be at least 1.',
+                    ]);
+                }
+
+                if ($book->available_copies < $item['quantity']) {
+                    throw ValidationException::withMessages([
+                        'items' => "Not enough available copies for {$book->title}.",
+                    ]);
+                }
+
+                $existingRequest = BorrowingRequest::query()
+                    ->where('user_id', $userId)
+                    ->whereIn('status', ['pending', 'approved', 'borrowed'])
+                    ->whereHas('items', function ($query) use ($book) {
+                        $query->where('book_id', $book->id);
+                    })
+                    ->exists();
+
+                if ($existingRequest) {
+                    throw ValidationException::withMessages([
+                        'items' => "You already have an active request for {$book->title}.",
+                    ]);
+                }
             }
 
-            return BorrowingRequest::create([
+            $request = BorrowingRequest::create([
                 'user_id' => $userId,
-                'book_id' => $book->id,
                 'status' => 'pending',
                 'requested_at' => now(),
+            ]);
+
+            foreach ($items as $item) {
+                $request->items()->create($item);
+            }
+
+            return $request->load([
+                'user',
+                'items.book',
+            ]);
+        });
+    }
+
+    /**
+     * Cancel a member's own pending borrowing request.
+     */
+    public function cancel(
+        BorrowingRequest $request,
+        int $userId
+    ): BorrowingRequest {
+        return DB::transaction(function () use ($request, $userId) {
+            $request = BorrowingRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($request->id);
+
+            if ($request->user_id !== $userId) {
+                throw ValidationException::withMessages([
+                    'request' => 'You are not authorized to cancel this request.',
+                ]);
+            }
+
+            if ($request->status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'status' => 'Only pending requests can be cancelled.',
+                ]);
+            }
+
+            $request->update([
+                'status' => 'cancelled',
+            ]);
+
+            return $request->refresh()->load([
+                'user',
+                'items.book',
             ]);
         });
     }
@@ -107,7 +205,11 @@ class BorrowingRequestService
                 'approved_at' => now(),
             ]);
 
-            return $request->refresh();
+            return $request->refresh()->load([
+                'user',
+                'approver',
+                'items.book',
+            ]);
         });
     }
 
@@ -132,7 +234,11 @@ class BorrowingRequestService
                 'approved_at' => now(),
             ]);
 
-            return $request->refresh();
+            return $request->refresh()->load([
+                'user',
+                'approver',
+                'items.book',
+            ]);
         });
     }
 
@@ -150,17 +256,43 @@ class BorrowingRequestService
                 ]);
             }
 
-            $book = Book::query()
-                ->lockForUpdate()
-                ->findOrFail($request->book_id);
+            $items = $request->items()
+                ->orderBy('book_id')
+                ->get();
 
-            if ($book->available_copies < 1) {
+            if ($items->isEmpty()) {
                 throw ValidationException::withMessages([
-                    'book_id' => 'No available copies remain.',
+                    'items' => 'This request contains no books.',
                 ]);
             }
 
-            $book->decrement('available_copies');
+            $books = Book::query()
+                ->whereIn('id', $items->pluck('book_id'))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($items as $item) {
+                $book = $books->get($item->book_id);
+
+                if (! $book) {
+                    throw ValidationException::withMessages([
+                        'items' => "Book ID {$item->book_id} no longer exists.",
+                    ]);
+                }
+
+                if ($book->available_copies < $item->quantity) {
+                    throw ValidationException::withMessages([
+                        'items' => "Not enough available copies for {$book->title}.",
+                    ]);
+                }
+            }
+
+            foreach ($items as $item) {
+                $books->get($item->book_id)
+                    ->decrement('available_copies', $item->quantity);
+            }
 
             $request->update([
                 'status' => 'borrowed',
@@ -168,7 +300,11 @@ class BorrowingRequestService
                 'due_date' => now()->addDays(7)->toDateString(),
             ]);
 
-            return $request->refresh()->load(['user', 'book']);
+            return $request->refresh()->load([
+                'user',
+                'approver',
+                'items.book',
+            ]);
         });
     }
 
@@ -182,28 +318,61 @@ class BorrowingRequestService
 
             if ($request->status !== 'borrowed') {
                 throw ValidationException::withMessages([
-                    'status' => 'Only borrowed books can be returned.',
+                    'status' => 'Only borrowed requests can be returned.',
                 ]);
             }
 
-            $book = Book::query()
-                ->lockForUpdate()
-                ->findOrFail($request->book_id);
+            $items = $request->items()
+                ->orderBy('book_id')
+                ->get();
 
-            if ($book->available_copies >= $book->total_copies) {
-                throw new \DomainException(
-                    'The book inventory is already at its maximum.'
-                );
+            if ($items->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'items' => 'This request contains no books.',
+                ]);
             }
 
-            $book->increment('available_copies');
+            $books = Book::query()
+                ->whereIn('id', $items->pluck('book_id'))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($items as $item) {
+                $book = $books->get($item->book_id);
+
+                if (! $book) {
+                    throw ValidationException::withMessages([
+                        'items' => "Book ID {$item->book_id} no longer exists.",
+                    ]);
+                }
+
+                if (
+                    ($book->available_copies + $item->quantity) >
+                    $book->total_copies
+                ) {
+                    throw ValidationException::withMessages([
+                        'items' => "Returning {$book->title} would exceed its total inventory.",
+                    ]);
+                }
+            }
+
+            foreach ($items as $item) {
+                $books->get($item->book_id)
+                    ->increment('available_copies', $item->quantity);
+            }
 
             $request->update([
                 'status' => 'returned',
                 'returned_at' => now(),
             ]);
 
-            return $request->refresh()->load(['user', 'book']);
+            return $request->refresh()->load([
+                'user',
+                'approver',
+                'items.book',
+            ]);
         });
     }
 

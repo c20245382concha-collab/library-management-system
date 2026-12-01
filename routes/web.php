@@ -1,10 +1,10 @@
-
 <?php
 
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\AuthorProfileController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BorrowingRequestController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\PublisherController;
@@ -42,7 +42,6 @@ Route::middleware(['auth'])->group(function () {
     |--------------------------------------------------------------------------
     | System Reviews
     |--------------------------------------------------------------------------
-    | Admin, Member, and Student can view and add reviews.
     */
 
     Route::get('/system-reviews', [SystemReviewController::class, 'index'])
@@ -66,12 +65,33 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware(['role:Member/Student'])->group(function () {
 
+        // Cart
+        Route::get('/cart', [CartController::class, 'index'])
+            ->name('cart.index');
+
+        Route::post('/cart/{book}', [CartController::class, 'store'])
+            ->name('cart.store');
+
+        Route::patch('/cart/{cartItem}', [CartController::class, 'update'])
+            ->name('cart.update');
+
+        Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])
+            ->name('cart.destroy');
+
+        // Borrowing Requests
         Route::get('/my-borrowing-requests', [BorrowingRequestController::class, 'myRequests'])
             ->name('borrowing-requests.mine');
 
         Route::post('/borrowing-requests', [BorrowingRequestController::class, 'store'])
             ->name('borrowing-requests.store');
 
+        // Cancel own pending borrowing request
+        Route::patch(
+            '/borrowing-requests/{borrowingRequest}/cancel',
+            [BorrowingRequestController::class, 'cancel']
+        )->name('borrowing-requests.cancel');
+
+        // Reviews
         Route::get('/reviews/create', [ReviewController::class, 'create'])
             ->name('reviews.create');
 
@@ -100,12 +120,11 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth', 'role:Admin/Librarian'])->group(function () {
 
-    // System Reviews - Admin/Librarian management only
-    // View and add routes are available to all authenticated users.
+    // System Reviews Management
     Route::resource('/system-reviews', SystemReviewController::class)
         ->except(['index', 'show', 'create', 'store']);
 
-    // Books - Create, Store, Edit, Update, Delete
+    // Books Management
     Route::resource('/books', BookController::class)
         ->except(['index', 'show']);
 

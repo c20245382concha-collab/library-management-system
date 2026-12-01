@@ -1,6 +1,6 @@
 
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 
 interface SystemReview {
     id: number;
@@ -24,7 +24,9 @@ export default function Edit({ review }: Props) {
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
-        put(route('system-reviews.update', review.id));
+        put(route('system-reviews.update', review.id), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     return (

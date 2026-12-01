@@ -10,6 +10,7 @@ import {
     Pencil,
     Plus,
     Search,
+    ShoppingCart,
     Trash2,
 } from 'lucide-react';
 
@@ -158,13 +159,13 @@ function formatAvailability(row: Row): {
 
     return availableCopies > 0
         ? {
-              label: `${availableCopies} ${availableCopies === 1 ? 'copy' : 'copies'} available`,
-              available: true,
-          }
+            label: `${availableCopies} ${availableCopies === 1 ? 'copy' : 'copies'} available`,
+            available: true,
+        }
         : {
-              label: 'Currently unavailable',
-              available: false,
-          };
+            label: 'Currently unavailable',
+            available: false,
+        };
 }
 
 export default function ResourceIndex({
@@ -194,7 +195,6 @@ export default function ResourceIndex({
         delete: `${resource}.destroy`,
     };
 
-    // Identify resource type
     const isBookCatalogue =
         resource === 'books' ||
         title.toLowerCase().includes('book') ||
@@ -211,58 +211,55 @@ export default function ResourceIndex({
     const isReviewResource = resource === 'reviews';
     const isSystemReviewResource = resource === 'system-reviews';
 
-    // Resource-specific hero photographs
     const heroImage = isBookCatalogue
         ? 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1800&q=85'
         : isAuthorResource
-          ? 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1800&q=85'
-          : isPublisherResource
-            ? 'https://images.unsplash.com/photo-1504270997636-07ddfbd48945?auto=format&fit=crop&w=1800&q=85'
-            : isGenreResource
-              ? 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85'
-              : isUserResource
-                ? 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=85'
-                : isReviewResource
-                  ? 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
-                  : isSystemReviewResource
-                    ? 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=85'
-                    : null;
+            ? 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1800&q=85'
+            : isPublisherResource
+                ? 'https://images.unsplash.com/photo-1504270997636-07ddfbd48945?auto=format&fit=crop&w=1800&q=85'
+                : isGenreResource
+                    ? 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85'
+                    : isUserResource
+                        ? 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=85'
+                        : isReviewResource
+                            ? 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
+                            : isSystemReviewResource
+                                ? 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=85'
+                                : null;
 
-    // Resource-specific hero titles
     const heroTitle = isBookCatalogue
         ? 'Explore the Collection'
         : isAuthorResource
-          ? 'Meet the Authors'
-          : isPublisherResource
-            ? 'Our Publishing Partners'
-            : isGenreResource
-              ? 'Explore Book Genres'
-              : isUserResource
-                ? 'Our Library Community'
-                : isReviewResource
-                  ? 'Reader Reviews'
-                  : isSystemReviewResource
-                    ? 'Community Feedback'
-                    : title;
+            ? 'Meet the Authors'
+            : isPublisherResource
+                ? 'Our Publishing Partners'
+                : isGenreResource
+                    ? 'Explore Book Genres'
+                    : isUserResource
+                        ? 'Our Library Community'
+                        : isReviewResource
+                            ? 'Reader Reviews'
+                            : isSystemReviewResource
+                                ? 'Community Feedback'
+                                : title;
 
-    // Resource-specific hero descriptions
     const heroDescription =
         description ??
         (isBookCatalogue
             ? 'Discover stories, knowledge, and new perspectives from our library collection.'
             : isAuthorResource
-              ? 'Discover the creative minds behind the stories, ideas, and knowledge in our library.'
-              : isPublisherResource
-                ? 'Explore the publishers who bring books, stories, and knowledge to our library.'
-                : isGenreResource
-                  ? 'Explore different genres, discover your favorite reading styles, and find your next great read.'
-                  : isUserResource
-                    ? 'Manage library members and keep our reading community connected.'
-                    : isReviewResource
-                      ? 'Explore reader feedback, ratings, and reviews to discover what our library community thinks about its books.'
-                      : isSystemReviewResource
-                        ? 'See how library users rate their experience and share feedback to help us improve our library services.'
-                        : `Manage and organize your library ${title.toLowerCase()}.`);
+                ? 'Discover the creative minds behind the stories, ideas, and knowledge in our library.'
+                : isPublisherResource
+                    ? 'Explore the publishers who bring books, stories, and knowledge to our library.'
+                    : isGenreResource
+                        ? 'Explore different genres, discover your favorite reading styles, and find your next great read.'
+                        : isUserResource
+                            ? 'Manage library members and keep our reading community connected.'
+                            : isReviewResource
+                                ? 'Explore reader feedback, ratings, and reviews to discover what our library community thinks about its books.'
+                                : isSystemReviewResource
+                                    ? 'See how library users rate their experience and share feedback to help us improve our library services.'
+                                    : `Manage and organize your library ${title.toLowerCase()}.`);
 
     function searchItems(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -286,8 +283,25 @@ export default function ResourceIndex({
         const resourceName = title.toLowerCase().replace(/s$/, '');
 
         if (window.confirm(`Delete this ${resourceName}?`)) {
-            router.delete(route(routes.delete, id));
+            router.delete(route(routes.delete, id), {
+                onSuccess: () => router.reload(),
+            });
         }
+    }
+
+    function addToCart(id: unknown) {
+        if (typeof id !== 'string' && typeof id !== 'number') {
+            return;
+        }
+
+        router.post(
+            route('cart.store', id),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => router.reload(),
+            },
+        );
     }
 
     function ActionButtons({ row }: { row: Row }) {
@@ -343,16 +357,16 @@ export default function ResourceIndex({
                     style={
                         heroImage
                             ? {
-                                  backgroundImage: `
-                                      linear-gradient(
-                                          90deg,
-                                          rgba(45, 12, 27, 0.96) 0%,
-                                          rgba(84, 31, 50, 0.88) 48%,
-                                          rgba(84, 31, 50, 0.40) 100%
-                                      ),
-                                      url('${heroImage}')
-                                  `,
-                              }
+                                backgroundImage: `
+                                    linear-gradient(
+                                        90deg,
+                                        rgba(45, 12, 27, 0.96) 0%,
+                                        rgba(84, 31, 50, 0.88) 48%,
+                                        rgba(84, 31, 50, 0.40) 100%
+                                    ),
+                                    url('${heroImage}')
+                                `,
+                            }
                             : undefined
                     }
                 >
@@ -390,7 +404,6 @@ export default function ResourceIndex({
                 {/* System Review Statistics */}
                 {title === 'System Reviews' && (
                     <section className="grid gap-5 sm:grid-cols-2">
-                        {/* Average Rating */}
                         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
                             <p className="text-sm text-muted-foreground">
                                 Average User Rating
@@ -414,13 +427,13 @@ export default function ResourceIndex({
                                         )}
                                         {'☆'.repeat(
                                             5 -
-                                                Math.max(
-                                                    0,
-                                                    Math.min(
-                                                        5,
-                                                        Math.round(averageRating ?? 0),
-                                                    ),
+                                            Math.max(
+                                                0,
+                                                Math.min(
+                                                    5,
+                                                    Math.round(averageRating ?? 0),
                                                 ),
+                                            ),
                                         )}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
@@ -430,7 +443,6 @@ export default function ResourceIndex({
                             </div>
                         </div>
 
-                        {/* Total Reviews */}
                         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
                             <p className="text-sm text-muted-foreground">
                                 Total User Reviews
@@ -462,8 +474,7 @@ export default function ResourceIndex({
 
                         <p className="text-sm text-muted-foreground">
                             {rows.length}{' '}
-                            {rows.length === 1 ? 'result' : 'results'} on
-                            this page
+                            {rows.length === 1 ? 'result' : 'results'} on this page
                         </p>
                     </div>
 
@@ -476,9 +487,7 @@ export default function ResourceIndex({
 
                             <input
                                 value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
+                                onChange={(event) => setSearch(event.target.value)}
                                 maxLength={255}
                                 placeholder={`Search ${title.toLowerCase()}...`}
                                 className="h-12 w-full rounded-2xl border border-input bg-card pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/20"
@@ -490,9 +499,7 @@ export default function ResourceIndex({
                             className="inline-flex h-12 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
                         >
                             <Search className="size-4 sm:hidden" />
-                            <span className="hidden sm:inline">
-                                Search
-                            </span>
+                            <span className="hidden sm:inline">Search</span>
                         </button>
                     </form>
                 </section>
@@ -508,50 +515,75 @@ export default function ResourceIndex({
 
                                     const genres = Array.isArray(row.genres)
                                         ? row.genres
-                                              .map((genre) => {
-                                                  if (
-                                                      typeof genre === 'object' &&
-                                                      genre !== null
-                                                  ) {
-                                                      return String(
-                                                          (
-                                                              genre as Record<
-                                                                  string,
-                                                                  unknown
-                                                              >
-                                                          ).genre_name ?? '',
-                                                      );
-                                                  }
+                                            .map((genre) => {
+                                                if (
+                                                    typeof genre === 'object' &&
+                                                    genre !== null
+                                                ) {
+                                                    return String(
+                                                        (
+                                                            genre as Record<
+                                                                string,
+                                                                unknown
+                                                            >
+                                                        ).genre_name ?? '',
+                                                    );
+                                                }
 
-                                                  return '';
-                                              })
-                                              .filter(Boolean)
+                                                return '';
+                                            })
+                                            .filter(Boolean)
                                         : [];
 
                                     return (
                                         <article
                                             key={String(row.id ?? index)}
-                                            className="group flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                                            className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[#8E5368]/40 bg-[#281720] shadow-[0_8px_28px_rgba(40,10,25,0.12)] transition duration-300 hover:-translate-y-1 hover:border-[#C17B94]/70 hover:shadow-[0_16px_35px_rgba(84,31,50,0.22)]"
                                         >
-                                            {/* Book Cover */}
-                                            <div className="relative flex h-64 items-center justify-center overflow-hidden bg-muted p-6">
+                                            {/* Book Cover Display */}
+                                            <div
+                                                className="relative flex h-64 items-center justify-center overflow-hidden border-b border-[#9B6478]/30 p-6"
+                                                style={{
+                                                    background: `
+                                                        radial-gradient(
+                                                            ellipse at 50% 42%,
+                                                            rgba(198, 116, 146, 0.30) 0%,
+                                                            rgba(112, 47, 72, 0.22) 38%,
+                                                            transparent 72%
+                                                        ),
+                                                        linear-gradient(
+                                                            145deg,
+                                                            #482335 0%,
+                                                            #321A28 55%,
+                                                            #24151E 100%
+                                                        )
+                                                    `,
+                                                }}
+                                            >
+                                                {/* Decorative background circles */}
+                                                <div className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full border border-[#F4C9D2]/10" />
+                                                <div className="pointer-events-none absolute -right-7 -top-11 size-36 rounded-full border border-[#F4C9D2]/10" />
+                                                <div className="pointer-events-none absolute -bottom-16 -left-12 size-48 rounded-full border border-[#F4C9D2]/10" />
+
+                                                {/* Soft background glow */}
+                                                <div className="pointer-events-none absolute bottom-5 left-1/2 h-12 w-36 -translate-x-1/2 rounded-full bg-[#E5A7BA]/20 blur-2xl" />
+
                                                 {image ? (
                                                     <img
                                                         src={image}
                                                         alt={`Cover of ${String(row.title ?? 'book')}`}
-                                                        className="h-full max-w-[65%] object-contain shadow-xl transition duration-500 group-hover:scale-105"
+                                                        className="relative z-10 h-full max-w-[65%] object-contain drop-shadow-[0_15px_12px_rgba(0,0,0,0.45)] transition duration-500 group-hover:scale-105 group-hover:-translate-y-1"
                                                         loading="lazy"
                                                     />
                                                 ) : (
-                                                    <div className="flex h-full w-[65%] flex-col items-center justify-between border border-[#D9B8C0] bg-[#541F32] p-5 text-center text-[#FCE9ED] shadow-xl">
+                                                    <div className="relative z-10 flex h-full w-[65%] flex-col items-center justify-between rounded-sm border border-[#D9A5B5]/60 bg-gradient-to-br from-[#75364F] via-[#541F32] to-[#321725] p-5 text-center text-[#FCE9ED] shadow-[0_15px_20px_rgba(0,0,0,0.35)]">
                                                         <div className="h-1 w-9 bg-[#DFAAB8]" />
 
                                                         <div>
-                                                            <BookOpen className="mx-auto size-8 opacity-70" />
+                                                            <BookOpen className="mx-auto size-8 opacity-80" />
                                                             <p className="mt-4 font-serif text-xl leading-tight">
                                                                 {String(
-                                                                    row.title ??
-                                                                        'Library Book',
+                                                                    row.title ?? 'Library Book',
                                                                 )}
                                                             </p>
                                                         </div>
@@ -563,13 +595,12 @@ export default function ResourceIndex({
                                                 )}
 
                                                 {/* Availability Badge */}
-                                                <div className="absolute right-3 top-3">
+                                                <div className="absolute right-3 top-3 z-20">
                                                     <span
-                                                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-semibold shadow-sm ${
-                                                            availability.available
-                                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                                                                : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
-                                                        }`}
+                                                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10px] font-semibold shadow-md backdrop-blur-sm ${availability.available
+                                                                ? 'border-emerald-300/20 bg-emerald-950/90 text-emerald-300'
+                                                                : 'border-red-300/20 bg-red-950/90 text-red-300'
+                                                            }`}
                                                     >
                                                         <CheckCircle2 className="size-3" />
                                                         {availability.available
@@ -577,81 +608,104 @@ export default function ResourceIndex({
                                                             : 'Unavailable'}
                                                     </span>
                                                 </div>
+
+                                                {/* Small decorative accent */}
+                                                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-center gap-2 opacity-40">
+                                                    <span className="h-px flex-1 bg-[#E9B6C5]" />
+                                                    <span className="size-1.5 rotate-45 border border-[#E9B6C5]" />
+                                                    <span className="h-px flex-1 bg-[#E9B6C5]" />
+                                                </div>
                                             </div>
 
                                             {/* Book Details */}
-                                            <div className="flex flex-1 flex-col p-5">
-                                                <div className="flex flex-wrap gap-1.5">
+                                            <div className="flex flex-1 flex-col bg-gradient-to-b from-[#321D28] to-[#24171E] p-5">
+                                                <div className="flex min-h-6 flex-wrap gap-1.5">
                                                     {genres.slice(0, 2).map((genre) => (
                                                         <span
                                                             key={genre}
-                                                            className="rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-accent-foreground"
+                                                            className="rounded-full border border-[#A96A80]/30 bg-[#6B344B]/40 px-2.5 py-1 text-[10px] font-semibold text-[#F0C7D3]"
                                                         >
                                                             {genre}
                                                         </span>
                                                     ))}
                                                 </div>
 
-                                                <h3 className="mt-3 line-clamp-2 font-serif text-xl leading-snug text-card-foreground">
+                                                <h3 className="mt-3 line-clamp-2 font-serif text-xl leading-snug text-[#FCE9ED]">
                                                     {String(
                                                         row.title ?? 'Untitled Book',
                                                     )}
                                                 </h3>
 
-                                                <p className="mt-2 text-sm text-muted-foreground">
+                                                <p className="mt-2 text-sm text-[#D3B7C1]">
                                                     {row.author &&
-                                                    typeof row.author === 'object'
+                                                        typeof row.author === 'object'
                                                         ? `By ${String((row.author as Record<string, unknown>).name ?? 'Unknown author')}`
                                                         : 'Author information unavailable'}
                                                 </p>
 
-                                                <div className="mt-4 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+                                                <div className="mt-4 space-y-1 border-t border-[#A96A80]/25 pt-3 text-xs text-[#C9AAB6]">
                                                     <p>
                                                         Publisher:{' '}
-                                                        <span className="font-medium text-foreground">
+                                                        <span className="font-medium text-[#F4DCE3]">
                                                             {row.publisher &&
-                                                            typeof row.publisher ===
-                                                                'object'
+                                                                typeof row.publisher === 'object'
                                                                 ? String(
-                                                                      (
-                                                                          row.publisher as Record<
-                                                                              string,
-                                                                              unknown
-                                                                          >
-                                                                      ).publisher_name ??
-                                                                          '—',
-                                                                  )
+                                                                    (
+                                                                        row.publisher as Record<
+                                                                            string,
+                                                                            unknown
+                                                                        >
+                                                                    ).publisher_name ?? '—',
+                                                                )
                                                                 : '—'}
                                                         </span>
                                                     </p>
 
                                                     <p>
                                                         Publication year:{' '}
-                                                        <span className="font-medium text-foreground">
+                                                        <span className="font-medium text-[#F4DCE3]">
                                                             {String(
-                                                                row.publication_year ??
-                                                                    '—',
+                                                                row.publication_year ?? '—',
                                                             )}
                                                         </span>
                                                     </p>
 
-                                                    <p>{availability.label}</p>
+                                                    <p className="text-[#E0B9C6]">
+                                                        {availability.label}
+                                                    </p>
                                                 </div>
 
                                                 {/* Card Actions */}
-                                                <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+                                                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#A96A80]/25 pt-3">
                                                     <Link
                                                         href={route(
                                                             routes.show,
                                                             row.id as string | number,
                                                         )}
-                                                        className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-75"
+                                                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#E6A6BA] transition hover:text-white"
                                                     >
                                                         View details
-                                                        <ArrowRight className="size-4" />
+                                                        <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                                                     </Link>
 
-                                                    <ActionButtons row={row} />
+                                                    <div className="flex items-center gap-1">
+                                                        {!canManage &&
+                                                            availability.available && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        addToCart(row.id)
+                                                                    }
+                                                                    title="Add to Cart"
+                                                                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#FCE9ED] px-3 text-xs font-semibold text-[#541F32] transition hover:bg-white"
+                                                                >
+                                                                    <ShoppingCart className="size-4" />
+                                                                    Add to Cart
+                                                                </button>
+                                                            )}
+
+                                                        <ActionButtons row={row} />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </article>
@@ -711,7 +765,7 @@ export default function ResourceIndex({
                                                     {column.render
                                                         ? column.render(row)
                                                         : ratingValue(row, column.key) ??
-                                                          cellValue(row, column.key)}
+                                                        cellValue(row, column.key)}
                                                 </td>
                                             ))}
 
@@ -756,7 +810,7 @@ export default function ResourceIndex({
                                                     {column.render
                                                         ? column.render(row)
                                                         : ratingValue(row, column.key) ??
-                                                          cellValue(row, column.key)}
+                                                        cellValue(row, column.key)}
                                                 </dd>
                                             </div>
                                         ))}
@@ -789,11 +843,10 @@ export default function ResourceIndex({
                                     key={`${link.label}-${index}`}
                                     href={paginationHref(link.url)}
                                     preserveScroll
-                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${
-                                        link.active
+                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
                                             ? 'border-primary bg-primary text-primary-foreground'
                                             : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
-                                    }`}
+                                        }`}
                                 >
                                     {link.label
                                         .replace(/&laquo;|&raquo;/g, '')

@@ -14,18 +14,37 @@ import {
     X,
 } from 'lucide-react';
 
+interface BorrowingBook {
+    id: number;
+    title: string;
+}
+
+interface BorrowingRequestItem {
+    id: number;
+    book_id: number;
+    quantity: number;
+    book?: BorrowingBook | null;
+}
+
 interface BorrowingItem {
     id: number;
     status: string;
     requested_at?: string;
     due_date?: string | null;
-    user?: { name: string; email: string };
-    book?: { title: string };
+    user?: {
+        name: string;
+        email: string;
+    };
+    items?: BorrowingRequestItem[];
 }
 
 interface BorrowingPage {
     data: BorrowingItem[];
-    links?: Array<{ url: string | null; label: string; active: boolean }>;
+    links?: Array<{
+        url: string | null;
+        label: string;
+        active: boolean;
+    }>;
 }
 
 interface BorrowingFilters {
@@ -40,10 +59,10 @@ function dateLabel(value?: string | null): string {
     return Number.isNaN(date.getTime())
         ? '—'
         : date.toLocaleDateString(undefined, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-          });
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
 }
 
 function statusStyle(status: string) {
@@ -71,6 +90,54 @@ function StatusBadge({ status }: { status: string }) {
             <span className="mr-2 size-1.5 rounded-full bg-current" />
             {status}
         </span>
+    );
+}
+
+function getRequestItems(item: BorrowingItem) {
+    return item.items ?? [];
+}
+
+function getTotalCopies(item: BorrowingItem) {
+    return getRequestItems(item).reduce(
+        (total, requestItem) => total + requestItem.quantity,
+        0,
+    );
+}
+
+function RequestBooks({ item }: { item: BorrowingItem }) {
+    const books = getRequestItems(item);
+
+    if (books.length === 0) {
+        return (
+            <span className="text-sm text-muted-foreground">
+                No books found
+            </span>
+        );
+    }
+
+    return (
+        <div className="space-y-2">
+            {books.map((requestItem) => (
+                <div
+                    key={requestItem.id}
+                    className="flex items-start justify-between gap-3"
+                >
+                    <span className="min-w-0 break-words text-sm font-medium text-card-foreground">
+                        {requestItem.book?.title ?? 'Unknown book'}
+                    </span>
+
+                    <span className="shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
+                        × {requestItem.quantity}
+                    </span>
+                </div>
+            ))}
+
+            <p className="border-t border-border pt-2 text-xs font-medium text-muted-foreground">
+                {books.length} {books.length === 1 ? 'book title' : 'book titles'} ·{' '}
+                {getTotalCopies(item)}{' '}
+                {getTotalCopies(item) === 1 ? 'copy' : 'copies'}
+            </p>
+        </div>
     );
 }
 
@@ -112,14 +179,16 @@ export default function BorrowingRequestsIndex({
         action: 'approve' | 'reject' | 'issue' | 'return',
     ) {
         const messages = {
-            approve: 'Approve this borrowing request?',
-            reject: 'Reject this borrowing request?',
-            issue: 'Confirm that this book has been issued?',
-            return: 'Mark this book as returned?',
+            approve: 'Approve this entire borrowing request?',
+            reject: 'Reject this entire borrowing request?',
+            issue: 'Confirm that all books in this request have been issued?',
+            return: 'Confirm that all books in this request have been returned?',
         };
 
         if (window.confirm(messages[action])) {
-            router.patch(route(`borrowing-requests.${action}`, id));
+            router.patch(route(`borrowing-requests.${action}`, id), {}, {
+                onSuccess: () => router.reload(),
+            });
         }
     }
 
@@ -153,7 +222,7 @@ export default function BorrowingRequestsIndex({
                 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
         },
         {
-            label: 'Returned Books',
+            label: 'Returned Requests',
             value: counts.returned,
             icon: RotateCcw,
             iconStyle:
@@ -168,8 +237,8 @@ export default function BorrowingRequestsIndex({
                     <>
                         <button
                             type="button"
-                            title="Approve request"
-                            aria-label="Approve request"
+                            title="Approve entire request"
+                            aria-label="Approve entire request"
                             onClick={() => transition(item.id, 'approve')}
                             className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
                         >
@@ -178,8 +247,8 @@ export default function BorrowingRequestsIndex({
 
                         <button
                             type="button"
-                            title="Reject request"
-                            aria-label="Reject request"
+                            title="Reject entire request"
+                            aria-label="Reject entire request"
                             onClick={() => transition(item.id, 'reject')}
                             className="flex size-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50"
                         >
@@ -191,8 +260,8 @@ export default function BorrowingRequestsIndex({
                 {item.status === 'approved' && (
                     <button
                         type="button"
-                        title="Issue book"
-                        aria-label="Issue book"
+                        title="Issue all books"
+                        aria-label="Issue all books"
                         onClick={() => transition(item.id, 'issue')}
                         className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition hover:bg-primary/20"
                     >
@@ -203,8 +272,8 @@ export default function BorrowingRequestsIndex({
                 {item.status === 'borrowed' && (
                     <button
                         type="button"
-                        title="Mark returned"
-                        aria-label="Mark returned"
+                        title="Return all books"
+                        aria-label="Return all books"
                         onClick={() => transition(item.id, 'return')}
                         className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
                     >
@@ -324,7 +393,7 @@ export default function BorrowingRequestsIndex({
                                     Request Records
                                 </h2>
                                 <p className="mt-1 text-sm text-muted-foreground">
-                                    Review and process borrowing transactions.
+                                    Review and process grouped borrowing transactions.
                                 </p>
                             </div>
 
@@ -367,14 +436,14 @@ export default function BorrowingRequestsIndex({
 
                         {/* Desktop table */}
                         <div className="hidden overflow-x-auto xl:block">
-                            <table className="w-full min-w-[900px] text-left text-sm">
+                            <table className="w-full min-w-[1000px] text-left text-sm">
                                 <thead className="bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
                                     <tr>
                                         <th className="px-6 py-4 font-semibold">
                                             Member
                                         </th>
                                         <th className="px-6 py-4 font-semibold">
-                                            Book
+                                            Requested Books
                                         </th>
                                         <th className="px-6 py-4 font-semibold">
                                             Requested
@@ -410,17 +479,15 @@ export default function BorrowingRequestsIndex({
                                                         <p className="mt-0.5 text-xs text-muted-foreground">
                                                             {item.user?.email ?? '—'}
                                                         </p>
+                                                        <p className="mt-1 text-xs text-muted-foreground">
+                                                            Request #{item.id}
+                                                        </p>
                                                     </div>
                                                 </div>
                                             </td>
 
-                                            <td className="max-w-[230px] px-6 py-4">
-                                                <p className="line-clamp-2 font-medium text-card-foreground">
-                                                    {item.book?.title ?? 'Unknown book'}
-                                                </p>
-                                                <p className="mt-1 text-xs text-muted-foreground">
-                                                    Request #{item.id}
-                                                </p>
+                                            <td className="max-w-[340px] px-6 py-4">
+                                                <RequestBooks item={item} />
                                             </td>
 
                                             <td className="whitespace-nowrap px-6 py-4 text-muted-foreground">
@@ -485,6 +552,9 @@ export default function BorrowingRequestsIndex({
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {item.user?.email ?? '—'}
                                                 </p>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    Request #{item.id}
+                                                </p>
                                             </div>
                                         </div>
                                         <StatusBadge status={item.status} />
@@ -493,16 +563,14 @@ export default function BorrowingRequestsIndex({
                                     <div className="my-4 border-t border-border" />
 
                                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                                        Requested Book
-                                    </p>
-                                    <p className="mt-1 break-words font-serif text-lg font-semibold text-card-foreground">
-                                        {item.book?.title ?? 'Unknown book'}
-                                    </p>
-                                    <p className="mt-1 text-xs text-muted-foreground">
-                                        Request #{item.id}
+                                        Requested Books
                                     </p>
 
-                                    <div className="mt-4 grid grid-cols-2 gap-3">
+                                    <div className="mt-3">
+                                        <RequestBooks item={item} />
+                                    </div>
+
+                                    <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4">
                                         <div>
                                             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                                 <CalendarDays className="size-3.5" />
@@ -557,11 +625,10 @@ export default function BorrowingRequestsIndex({
                                             key={`${link.label}-${index}`}
                                             href={paginationHref(link.url)}
                                             preserveScroll
-                                            className={`rounded-lg border px-3 py-2 text-sm transition ${
-                                                link.active
+                                            className={`rounded-lg border px-3 py-2 text-sm transition ${link.active
                                                     ? 'border-primary bg-primary text-primary-foreground'
                                                     : 'border-border text-muted-foreground hover:bg-muted'
-                                            }`}
+                                                }`}
                                         >
                                             {link.label
                                                 .replace(/&laquo;|&raquo;/g, '')

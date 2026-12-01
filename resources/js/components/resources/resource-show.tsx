@@ -67,7 +67,9 @@ export default function ResourceShow({
 
     function deleteRecord() {
         if (window.confirm(`Delete this ${title.toLowerCase()}?`)) {
-            router.delete(route(`${resource}.destroy`, recordId));
+            router.delete(route(`${resource}.destroy`, recordId), {
+                onSuccess: () => router.reload(),
+            });
         }
     }
 

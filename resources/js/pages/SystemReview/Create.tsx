@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 
 interface AuthUser {
     id: number;
@@ -26,7 +26,9 @@ export default function Create() {
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
-        post(route('system-reviews.store'));
+        post(route('system-reviews.store'), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     return (

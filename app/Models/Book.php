@@ -48,9 +48,9 @@ class Book extends Model
             ->withTimestamps();
     }
 
-    public function borrowingRequests(): HasMany
+    public function borrowingRequestItems(): HasMany
     {
-        return $this->hasMany(BorrowingRequest::class);
+        return $this->hasMany(BorrowingRequestItem::class);
     }
 
     public function reviews(): HasMany
