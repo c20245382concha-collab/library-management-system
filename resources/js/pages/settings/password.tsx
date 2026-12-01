@@ -3,7 +3,6 @@ import InputError from '@/components/input-error';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { type BreadcrumbItem } from '@/types';
-import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 import {
@@ -40,7 +39,6 @@ export default function Password() {
         put,
         reset,
         processing,
-        recentlySuccessful,
     } = useForm({
         current_password: '',
         password: '',
@@ -280,18 +278,6 @@ export default function Password() {
                                 </p>
 
                                 <div className="flex items-center gap-3">
-                                    <Transition
-                                        show={recentlySuccessful}
-                                        enter="transition ease-in-out duration-300"
-                                        enterFrom="opacity-0"
-                                        leave="transition ease-in-out duration-300"
-                                        leaveTo="opacity-0"
-                                    >
-                                        <span className="text-sm font-medium text-green-700 dark:text-green-400">
-                                            Password updated!
-                                        </span>
-                                    </Transition>
-
                                     <Button
                                         type="submit"
                                         disabled={processing}

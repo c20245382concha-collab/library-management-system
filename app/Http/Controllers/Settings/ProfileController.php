@@ -31,7 +31,7 @@ class ProfileController extends Controller
     {
         $this->userService->updateProfile($request->user(), $request->validated());
 
-        return to_route('profile.edit');
+        return to_route('profile.edit')->with('success', 'Profile updated successfully.');
     }
 
     public function destroy(ProfileDeleteRequest $request): RedirectResponse
@@ -43,6 +43,6 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/')->with('success', 'Your account has been deleted.');
     }
 }

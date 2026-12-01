@@ -34,6 +34,7 @@ class ProfileUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Profile updated successfully.')
             ->assertRedirect('/settings/profile');
 
         $user->refresh();
@@ -73,6 +74,7 @@ class ProfileUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Your account has been deleted.')
             ->assertRedirect('/');
 
         $this->assertGuest();

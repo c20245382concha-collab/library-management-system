@@ -1,6 +1,5 @@
 
 import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Transition } from '@headlessui/react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { Mail, ShieldCheck, UserRound } from 'lucide-react';
@@ -29,11 +28,10 @@ export default function Profile({
 }) {
     const { auth } = usePage<SharedData>().props;
 
-    const { data, setData, patch, errors, processing, recentlySuccessful } =
-        useForm({
-            name: auth.user.name,
-            email: auth.user.email,
-        });
+    const { data, setData, patch, errors, processing } = useForm({
+        name: auth.user.name,
+        email: auth.user.email,
+    });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -190,18 +188,6 @@ export default function Profile({
                                 </p>
 
                                 <div className="flex items-center gap-3">
-                                    <Transition
-                                        show={recentlySuccessful}
-                                        enter="transition ease-in-out duration-300"
-                                        enterFrom="opacity-0"
-                                        leave="transition ease-in-out duration-300"
-                                        leaveTo="opacity-0"
-                                    >
-                                        <span className="text-sm font-medium text-green-700 dark:text-green-400">
-                                            Changes saved!
-                                        </span>
-                                    </Transition>
-
                                     <Button
                                         type="submit"
                                         disabled={processing}

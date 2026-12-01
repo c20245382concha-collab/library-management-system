@@ -4,6 +4,7 @@ import { createInertiaApp, usePoll } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
+import FlashToast from './components/flash-toast';
 import { initializeTheme } from './hooks/use-appearance';
 
 declare global {
@@ -21,7 +22,16 @@ createInertiaApp({
         function PollingApp() {
             usePoll(30_000);
 
-            return <App {...props} />;
+            return (
+                <App {...props}>
+                    {({ Component, key, props: pageProps }) => (
+                        <>
+                            <Component key={key} {...pageProps} />
+                            <FlashToast />
+                        </>
+                    )}
+                </App>
+            );
         }
 
         root.render(<PollingApp />);

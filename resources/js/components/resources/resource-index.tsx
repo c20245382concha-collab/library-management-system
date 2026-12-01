@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     ArrowRight,
     BookOpen,
@@ -20,11 +20,6 @@ interface PaginationLink {
     url: string | null;
     label: string;
     active: boolean;
-}
-
-interface Toast {
-    message: string;
-    type: 'success' | 'error';
 }
 
 export interface ResourceIndexProps {
@@ -188,17 +183,6 @@ export default function ResourceIndex({
     totalReviews,
 }: ResourceIndexProps) {
     const [search, setSearch] = useState(filters?.search ?? '');
-    const [toast, setToast] = useState<Toast | null>(null);
-
-    useEffect(() => {
-        if (!toast) return;
-
-        const timeout = window.setTimeout(() => {
-            setToast(null);
-        }, 3000);
-
-        return () => window.clearTimeout(timeout);
-    }, [toast]);
 
     const rows = rowsFrom(items);
     const links = linksFrom(items);
@@ -310,32 +294,12 @@ export default function ResourceIndex({
             return;
         }
 
-        setToast(null);
-
         router.post(
             route('cart.store', id),
             {},
             {
                 preserveScroll: true,
                 preserveState: true,
-
-                onSuccess: () => {
-                    setToast({
-                        message: 'The book has been added to your cart.',
-                        type: 'success',
-                    });
-                },
-
-                onError: (errors) => {
-                    const errorMessage = Object.values(errors)[0];
-
-                    setToast({
-                        message: errorMessage
-                            ? String(errorMessage)
-                            : 'Unable to add this book to your cart. Please try again.',
-                        type: 'error',
-                    });
-                },
             },
         );
     }
@@ -387,48 +351,6 @@ export default function ResourceIndex({
             <Head title={title} />
 
             <main className="min-h-screen space-y-7 bg-background p-4 text-foreground transition-colors duration-300 sm:p-6 lg:p-8">
-                {/* Cart Notification */}
-                {toast && (
-                    <div
-                        role="alert"
-                        className="fixed right-5 top-5 z-[100] flex w-[calc(100%-2.5rem)] max-w-sm items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-card-foreground shadow-xl animate-in slide-in-from-top-3 duration-300"
-                    >
-                        <div
-                            className={`flex size-10 shrink-0 items-center justify-center rounded-full ${toast.type === 'success'
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : 'bg-red-100 text-red-700'
-                                }`}
-                        >
-                            {toast.type === 'success' ? (
-                                <CheckCircle2 className="size-5" />
-                            ) : (
-                                <ShoppingCart className="size-5" />
-                            )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold text-foreground">
-                                {toast.type === 'success'
-                                    ? 'Added to cart successfully!'
-                                    : 'Unable to add to cart'}
-                            </p>
-
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                {toast.message}
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => setToast(null)}
-                            className="text-xl leading-none text-muted-foreground transition hover:text-foreground"
-                            aria-label="Close notification"
-                        >
-                            ×
-                        </button>
-                    </div>
-                )}
-
                 {/* Page Heading / Hero Banner */}
                 <header
                     className="relative isolate overflow-hidden rounded-[2rem] bg-[#541F32] bg-cover bg-center px-6 py-8 text-white shadow-sm sm:px-9 sm:py-10 lg:px-12"

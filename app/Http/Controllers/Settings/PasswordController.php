@@ -29,6 +29,6 @@ class PasswordController extends Controller
     {
         $this->userService->updatePassword($request->user(), $request->validated('password'));
 
-        return back();
+        return back()->with('success', 'Password updated successfully.');
     }
 }
