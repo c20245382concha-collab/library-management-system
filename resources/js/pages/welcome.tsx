@@ -180,7 +180,8 @@ export default function Welcome() {
                 {/* NAVIGATION */}
                 <header className="relative z-30 mx-auto max-w-[1440px] px-4 pt-4 sm:px-10 sm:pt-7 lg:px-16">
                     <nav className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/80 px-4 py-4 shadow-sm backdrop-blur-md sm:gap-4 sm:px-8">
-                        <a href="#" className="flex items-center gap-3">
+                        <div className="flex items-center gap-3">
+                            <a href="#" className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md">
                                 <BookOpen size={22} strokeWidth={2.2} />
                             </div>
@@ -193,6 +194,58 @@ export default function Welcome() {
                                 </p>
                             </div>
                         </a>
+
+                            {/* COMPACT APPEARANCE SELECTOR */}
+                            <div
+                                className="inline-flex items-center gap-0.5 rounded-full border border-border bg-background p-0.5"
+                                aria-label="Choose appearance"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => updateAppearance('light')}
+                                    aria-label="Light mode"
+                                    aria-pressed={appearance === 'light'}
+                                    title="Light"
+                                    className={`flex size-6 items-center justify-center rounded-full transition ${
+                                        appearance === 'light'
+                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                    }`}
+                                >
+                                    <Sun size={12} />
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => updateAppearance('dark')}
+                                    aria-label="Dark mode"
+                                    aria-pressed={appearance === 'dark'}
+                                    title="Dark"
+                                    className={`flex size-6 items-center justify-center rounded-full transition ${
+                                        appearance === 'dark'
+                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                    }`}
+                                >
+                                    <Moon size={12} />
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => updateAppearance('system')}
+                                    aria-label="System theme"
+                                    aria-pressed={appearance === 'system'}
+                                    title="System"
+                                    className={`flex size-6 items-center justify-center rounded-full transition ${
+                                        appearance === 'system'
+                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                    }`}
+                                >
+                                    <Monitor size={12} />
+                                </button>
+                            </div>
+                        </div>
 
                         <div className="hidden items-center gap-10 text-sm font-medium text-muted-foreground md:flex">
                             <a href="#features" className="transition hover:text-primary">
@@ -207,56 +260,7 @@ export default function Welcome() {
                         </div>
 
                         <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
-                            {/* APPEARANCE SELECTOR */}
-                            <div
-                                className="flex items-center gap-0.5 rounded-full border border-border bg-background p-1"
-                                aria-label="Choose appearance"
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => updateAppearance('light')}
-                                    aria-label="Light mode"
-                                    aria-pressed={appearance === 'light'}
-                                    title="Light"
-                                    className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition sm:px-3 ${appearance === 'light'
-                                        ? 'bg-primary text-primary-foreground shadow-sm'
-                                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                                        }`}
-                                >
-                                    <Sun size={15} />
-                                    <span className="hidden lg:inline">Light</span>
-                                </button>
 
-                                <button
-                                    type="button"
-                                    onClick={() => updateAppearance('dark')}
-                                    aria-label="Dark mode"
-                                    aria-pressed={appearance === 'dark'}
-                                    title="Dark"
-                                    className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition sm:px-3 ${appearance === 'dark'
-                                        ? 'bg-primary text-primary-foreground shadow-sm'
-                                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                                        }`}
-                                >
-                                    <Moon size={15} />
-                                    <span className="hidden lg:inline">Dark</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => updateAppearance('system')}
-                                    aria-label="System theme"
-                                    aria-pressed={appearance === 'system'}
-                                    title="System"
-                                    className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition sm:px-3 ${appearance === 'system'
-                                        ? 'bg-primary text-primary-foreground shadow-sm'
-                                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                                        }`}
-                                >
-                                    <Monitor size={15} />
-                                    <span className="hidden lg:inline">System</span>
-                                </button>
-                            </div>
 
                             {/* AUTHENTICATION LINKS */}
                             {auth.user ? (
