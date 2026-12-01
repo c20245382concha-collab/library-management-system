@@ -26,7 +26,11 @@ export interface ResourceIndexProps {
     description?: string;
     resource: string;
     items: Row[] | { data: Row[]; links?: PaginationLink[] };
-    columns: Array<{ key: string; label: string }>;
+    columns: Array<{
+        key: string;
+        label: string;
+        render?: (row: Row) => React.ReactNode;
+    }>;
     filters?: { search?: string };
     canManage?: boolean;
     canCreate?: boolean;
@@ -93,6 +97,42 @@ function cellValue(row: Row, path: string): string {
     }
 
     return String(value);
+}
+
+function RatingStars({ value }: { value: unknown }) {
+    const rating = Math.max(0, Math.min(5, Number(value) || 0));
+
+    return (
+        <div
+            className="flex items-center gap-1 whitespace-nowrap"
+            aria-label={`${rating} out of 5 stars`}
+        >
+            {[1, 2, 3, 4, 5].map((star) => (
+                <span
+                    key={star}
+                    className={
+                        star <= rating
+                            ? 'text-yellow-500'
+                            : 'text-muted-foreground/30'
+                    }
+                >
+                    ★
+                </span>
+            ))}
+
+            <span className="ml-1 text-xs text-muted-foreground">
+                ({rating}/5)
+            </span>
+        </div>
+    );
+}
+
+function ratingValue(row: Row, path: string): React.ReactNode | null {
+    if (path !== 'rating' && path !== 'stars') {
+        return null;
+    }
+
+    return <RatingStars value={getValue(row, path)} />;
 }
 
 function getCoverImage(value: unknown): string | null {
@@ -579,7 +619,10 @@ export default function ResourceIndex({
                                                     key={column.key}
                                                     className="px-5 py-4 text-card-foreground"
                                                 >
-                                                    {cellValue(row, column.key)}
+                                                    {column.render
+                                                        ? column.render(row)
+                                                        : ratingValue(row, column.key) ??
+                                                        cellValue(row, column.key)}
                                                 </td>
                                             ))}
 
@@ -621,7 +664,10 @@ export default function ResourceIndex({
                                                     {column.label}
                                                 </dt>
                                                 <dd className="min-w-0 break-words text-sm text-card-foreground">
-                                                    {cellValue(row, column.key)}
+                                                    {column.render
+                                                        ? column.render(row)
+                                                        : ratingValue(row, column.key) ??
+                                                        cellValue(row, column.key)}
                                                 </dd>
                                             </div>
                                         ))}
@@ -649,19 +695,31 @@ export default function ResourceIndex({
                         className="flex flex-wrap items-center justify-center gap-2 pt-2"
                     >
                         {links.map((link, index) => (
-                            <Link
-                                key={`${link.label}-${index}`}
-                                href={link.url ?? route(routes.index)}
-                                preserveScroll
-                                className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
-                                    ? 'border-primary bg-primary text-primary-foreground'
-                                    : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
-                                    } ${!link.url ? 'pointer-events-none opacity-40' : ''}`}
-                            >
-                                {link.label
-                                    .replace(/&laquo;|&raquo;/g, '')
-                                    .trim()}
-                            </Link>
+                            link.url ? (
+                                <Link
+                                    key={`${link.label}-${index}`}
+                                    href={link.url}
+                                    preserveScroll
+                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
+                                        }`}
+                                >
+                                    {link.label
+                                        .replace(/&laquo;|&raquo;/g, '')
+                                        .trim()}
+                                </Link>
+                            ) : (
+                                <span
+                                    key={`${link.label}-${index}`}
+                                    aria-disabled="true"
+                                    className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-border bg-card px-3 text-sm font-medium text-muted-foreground opacity-40"
+                                >
+                                    {link.label
+                                        .replace(/&laquo;|&raquo;/g, '')
+                                        .trim()}
+                                </span>
+                            )
                         ))}
                     </nav>
                 )}

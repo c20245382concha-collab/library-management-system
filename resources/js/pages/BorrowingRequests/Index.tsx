@@ -518,17 +518,27 @@ export default function BorrowingRequestsIndex({
                                 className="flex flex-wrap gap-2 border-t border-border px-5 py-4 md:px-6"
                             >
                                 {requests.links.map((link, index) => (
-                                    <Link
-                                        key={`${link.label}-${index}`}
-                                        href={link.url ?? route('borrowing-requests.index')}
-                                        preserveScroll
-                                        className={`rounded-lg border px-3 py-2 text-sm transition ${link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'border-border text-muted-foreground hover:bg-muted'
-                                            } ${!link.url ? 'pointer-events-none opacity-40' : ''}`}
-                                    >
-                                        {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
-                                    </Link>
+                                    link.url ? (
+                                        <Link
+                                            key={`${link.label}-${index}`}
+                                            href={link.url}
+                                            preserveScroll
+                                            className={`rounded-lg border px-3 py-2 text-sm transition ${link.active
+                                                ? 'border-primary bg-primary text-primary-foreground'
+                                                : 'border-border text-muted-foreground hover:bg-muted'
+                                                }`}
+                                        >
+                                            {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
+                                        </Link>
+                                    ) : (
+                                        <span
+                                            key={`${link.label}-${index}`}
+                                            aria-disabled="true"
+                                            className="rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground opacity-40"
+                                        >
+                                            {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
+                                        </span>
+                                    )
                                 ))}
                             </nav>
                         )}

@@ -12,7 +12,8 @@ class AuthorProfileService
         return AuthorProfile::query()
             ->with('author')
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
     }
 
     public function getForShow(AuthorProfile $profile): AuthorProfile

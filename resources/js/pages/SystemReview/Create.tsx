@@ -1,11 +1,25 @@
-
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+
+interface AuthUser {
+    id: number;
+    name: string;
+    email: string;
+}
+
+interface CustomPageProps {
+    [key: string]: unknown;
+    auth: {
+        user: AuthUser;
+    };
+}
 
 export default function Create() {
+    const { auth } = usePage<CustomPageProps>().props;
+
     const { data, setData, post, processing, errors } = useForm({
-        name: '',
-        email: '',
+        name: auth.user.name,
+        email: auth.user.email,
         rating: 5,
         feedback: '',
     });
@@ -26,7 +40,7 @@ export default function Create() {
                             Add System Review
                         </h1>
                         <p className="mt-2 text-white/75">
-                            Enter the user's feedback and rating.
+                            Enter your feedback and rating.
                         </p>
                     </header>
 
@@ -34,43 +48,33 @@ export default function Create() {
                         onSubmit={submit}
                         className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm"
                     >
+                        {/* Name - Read Only */}
                         <div>
                             <label className="mb-2 block text-sm font-medium">
                                 Name
                             </label>
                             <input
                                 type="text"
-                                value={data.name}
-                                onChange={e => setData('name', e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background p-3"
-                                required
+                                value={auth.user.name}
+                                readOnly
+                                className="w-full rounded-xl border border-input bg-muted p-3 text-muted-foreground cursor-not-allowed"
                             />
-                            {errors.name && (
-                                <p className="mt-1 text-sm text-red-500">
-                                    {errors.name}
-                                </p>
-                            )}
                         </div>
 
+                        {/* Email - Read Only */}
                         <div>
                             <label className="mb-2 block text-sm font-medium">
                                 Email
                             </label>
                             <input
                                 type="email"
-                                value={data.email}
-                                onChange={e => setData('email', e.target.value)}
-                                className="w-full rounded-xl border border-input bg-background p-3"
-                                required
+                                value={auth.user.email}
+                                readOnly
+                                className="w-full rounded-xl border border-input bg-muted p-3 text-muted-foreground cursor-not-allowed"
                             />
-                            {errors.email && (
-                                <p className="mt-1 text-sm text-red-500">
-                                    {errors.email}
-                                </p>
-                            )}
                         </div>
 
-
+                        {/* Rating */}
                         <div>
                             <label className="mb-2 block text-sm font-medium">
                                 Rating
@@ -82,11 +86,12 @@ export default function Create() {
                                         key={number}
                                         type="button"
                                         onClick={() => setData('rating', number)}
-                                        className={`text-4xl transition-all duration-200 hover:scale-110 ${data.rating >= number
-                                            ? 'text-yellow-400'
-                                            : 'text-gray-300'
-                                            }`}
-                                        aria-label={`Rate ${number} star${number > 1 ? 's' : ''}`}
+                                        className={`text-4xl transition-all duration-200 hover:scale-110 ${
+                                            data.rating >= number
+                                                ? 'text-yellow-400'
+                                                : 'text-gray-300'
+                                        }`}
+                                        aria-label={`Rate ${number} stars`}
                                     >
                                         ★
                                     </button>
@@ -104,7 +109,7 @@ export default function Create() {
                             )}
                         </div>
 
-
+                        {/* Feedback */}
                         <div>
                             <label className="mb-2 block text-sm font-medium">
                                 Feedback
@@ -114,7 +119,7 @@ export default function Create() {
                                 onChange={e => setData('feedback', e.target.value)}
                                 rows={5}
                                 className="w-full rounded-xl border border-input bg-background p-3"
-                                placeholder="Enter feedback..."
+                                placeholder="Enter your feedback..."
                                 required
                             />
                             {errors.feedback && (

@@ -48,7 +48,8 @@ class BorrowingRequestService
             ->with(['book.author', 'book.publisher'])
             ->where('user_id', $userId)
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
     }
 
     public function submit(int $userId, array $data): BorrowingRequest

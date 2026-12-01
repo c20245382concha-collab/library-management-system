@@ -13,7 +13,8 @@ class ReviewService
         return Review::query()
             ->with(['user', 'book'])
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
     }
 
     public function getBookReviews(
@@ -24,7 +25,8 @@ class ReviewService
             ->with('user')
             ->where('book_id', $bookId)
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
     }
 
     public function getBookOptions(): array
