@@ -15,8 +15,8 @@ export function getReviewFields({ books }: ReviewFieldOptions): Field[] {
         },
         {
             name: 'stars',
-            label: 'Rating (1–5)',
-            type: 'number',
+            label: 'Rating',
+            type: 'rating',
             required: true,
             min: 1,
             max: 5,

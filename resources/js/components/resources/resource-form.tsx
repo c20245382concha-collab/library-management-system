@@ -14,7 +14,7 @@ export interface FieldOption {
 export interface Field {
     name: string;
     label: string;
-    type?: 'text' | 'email' | 'password' | 'number' | 'textarea' | 'select' | 'multi';
+    type?: 'text' | 'email' | 'password' | 'number' | 'textarea' | 'select' | 'multi' | 'rating';
     required?: boolean;
     min?: number;
     max?: number;
@@ -201,7 +201,12 @@ export default function ResourceForm({
                                     return (
                                         <div key={field.name} className="space-y-2.5">
                                             <label
-                                                htmlFor={field.name}
+                                                htmlFor={
+                                                    field.type === 'rating'
+                                                        ? `${field.name}-1`
+                                                        : field.name
+                                                }
+                                                id={`${field.name}-label`}
                                                 className="flex items-center gap-1 text-sm font-semibold text-[#493438] dark:text-[#ead6d9]"
                                             >
                                                 {field.label}
@@ -212,7 +217,50 @@ export default function ResourceForm({
                                                 )}
                                             </label>
 
-                                            {field.type === 'textarea' ? (
+                                            {field.type === 'rating' ? (
+                                                <div
+                                                    role="radiogroup"
+                                                    aria-labelledby={`${field.name}-label`}
+                                                    className="flex flex-wrap items-center gap-1"
+                                                >
+                                                    {[1, 2, 3, 4, 5].map((rating) => {
+                                                        const selectedRating = Number(
+                                                            form.data[field.name],
+                                                        ) || 0;
+
+                                                        return (
+                                                            <span key={rating}>
+                                                                <input
+                                                                    id={`${field.name}-${rating}`}
+                                                                    type="radio"
+                                                                    name={field.name}
+                                                                    value={rating}
+                                                                    checked={selectedRating === rating}
+                                                                    required={field.required}
+                                                                    aria-label={`${rating} star${rating === 1 ? '' : 's'}`}
+                                                                    onChange={() =>
+                                                                        form.setData(field.name, rating)
+                                                                    }
+                                                                    className="peer sr-only"
+                                                                />
+                                                                <label
+                                                                    htmlFor={`${field.name}-${rating}`}
+                                                                    className={`cursor-pointer text-4xl transition-colors peer-focus-visible:rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#843d4b] ${
+                                                                        selectedRating >= rating
+                                                                            ? 'text-yellow-400'
+                                                                            : 'text-gray-300'
+                                                                    }`}
+                                                                >
+                                                                    ★
+                                                                </label>
+                                                            </span>
+                                                        );
+                                                    })}
+                                                    <span className="ml-2 text-sm font-medium text-[#927c7c] dark:text-[#c2aeb2]">
+                                                        {Number(form.data[field.name]) || 0} / 5
+                                                    </span>
+                                                </div>
+                                            ) : field.type === 'textarea' ? (
                                                 <textarea
                                                     id={field.name}
                                                     value={String(form.data[field.name] ?? '')}

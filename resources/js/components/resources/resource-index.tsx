@@ -1,5 +1,6 @@
 
 import AppLayout from '@/layouts/app-layout';
+import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import {
@@ -698,7 +699,7 @@ export default function ResourceIndex({
                             link.url ? (
                                 <Link
                                     key={`${link.label}-${index}`}
-                                    href={link.url}
+                                    href={paginationHref(link.url)}
                                     preserveScroll
                                     className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
                                         ? 'border-primary bg-primary text-primary-foreground'
