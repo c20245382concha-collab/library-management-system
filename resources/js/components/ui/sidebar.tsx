@@ -1,6 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
 import { VariantProps, cva } from 'class-variance-authority';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeftClose, Menu } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -225,29 +225,39 @@ const Sidebar = React.forwardRef<
 });
 Sidebar.displayName = 'Sidebar';
 
-const SidebarTrigger = React.forwardRef<React.ElementRef<typeof Button>, React.ComponentProps<typeof Button>>(
-    ({ className, onClick, ...props }, ref) => {
-        const { toggleSidebar } = useSidebar();
+const SidebarTrigger = React.forwardRef<
+    React.ElementRef<typeof Button>,
+    React.ComponentProps<typeof Button>
+>(({ className, onClick, ...props }, ref) => {
+    const { toggleSidebar, open, openMobile, isMobile } = useSidebar();
 
-        return (
-            <Button
-                ref={ref}
-                data-sidebar="trigger"
-                variant="ghost"
-                size="icon"
-                className={cn('h-7 w-7', className)}
-                onClick={(event) => {
-                    onClick?.(event);
-                    toggleSidebar();
-                }}
-                {...props}
-            >
-                <PanelLeft />
-                <span className="sr-only">Toggle Sidebar</span>
-            </Button>
-        );
-    },
-);
+    const isOpen = isMobile ? openMobile : open;
+
+    return (
+        <Button
+            ref={ref}
+            data-sidebar="trigger"
+            variant="ghost"
+            size="icon"
+            className={cn('h-7 w-7', className)}
+            onClick={(event) => {
+                onClick?.(event);
+                toggleSidebar();
+            }}
+            {...props}
+        >
+            {isOpen ? (
+                <PanelLeftClose className="h-5 w-5 transition-all duration-200" />
+            ) : (
+                <Menu className="h-5 w-5 transition-all duration-200" />
+            )}
+
+            <span className="sr-only">Toggle Sidebar</span>
+        </Button>
+    );
+});
+
+SidebarTrigger.displayName = 'SidebarTrigger';
 SidebarTrigger.displayName = 'SidebarTrigger';
 
 const SidebarRail = React.forwardRef<HTMLButtonElement, React.ComponentProps<'button'>>(({ className, ...props }, ref) => {
@@ -479,7 +489,7 @@ const SidebarMenuAction = React.forwardRef<
                 'peer-data-[size=lg]/menu-button:top-2.5',
                 'group-data-[collapsible=icon]:hidden',
                 showOnHover &&
-                    'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0',
+                'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0',
                 className,
             )}
             {...props}

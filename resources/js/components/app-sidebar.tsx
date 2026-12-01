@@ -1,5 +1,6 @@
+
 import { useLayoutEffect, useRef } from 'react';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     BookMarked,
@@ -25,8 +26,14 @@ import {
 } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 
+type SidebarPageProps = SharedData & {
+    cart: {
+        totalItems: number;
+    };
+};
+
 export function AppSidebar() {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, cart } = usePage<SidebarPageProps>().props;
 
     const sidebarContentRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +54,6 @@ export function AppSidebar() {
             url: '/books',
             icon: BookOpen,
         },
-
         ...(isAdmin
             ? [
                 {
@@ -83,11 +89,6 @@ export function AppSidebar() {
             ]
             : [
                 {
-                    title: 'My Cart',
-                    url: '/cart',
-                    icon: ShoppingCart,
-                },
-                {
                     title: 'My Requests',
                     url: '/my-borrowing-requests',
                     icon: BookMarked,
@@ -111,7 +112,6 @@ export function AppSidebar() {
         if (!element) return;
 
         const storageKey = 'abcl-sidebar-scroll';
-
         const savedPosition = sessionStorage.getItem(storageKey);
 
         if (savedPosition !== null) {
@@ -147,6 +147,27 @@ export function AppSidebar() {
                 ref={sidebarContentRef}
                 className="overflow-y-auto px-2 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
+                {!isAdmin && (
+                    <Link
+                        href="/cart"
+                        className="group mb-3 flex items-center gap-3 rounded-xl border border-sidebar-border bg-sidebar-accent/50 px-3 py-3 text-sm font-semibold text-sidebar-foreground transition hover:bg-sidebar-accent"
+                    >
+                        <span className="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#541F32] text-white">
+                            <ShoppingCart className="size-5" />
+
+                            {cart.totalItems > 0 && (
+                                <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full border-2 border-sidebar bg-[#A3264B] text-[10px] font-bold text-white">
+                                    {cart.totalItems > 99
+                                        ? '99+'
+                                        : cart.totalItems}
+                                </span>
+                            )}
+                        </span>
+
+                        <span className="flex-1">My Cart</span>
+                    </Link>
+                )}
+
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 

@@ -4,6 +4,10 @@ export interface Auth {
     user: User;
 }
 
+export interface Cart {
+    totalItems: number;
+}
+
 export interface BreadcrumbItem {
     title: string;
     href: string;

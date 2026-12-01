@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ArrowRight,
     BookOpen,
@@ -20,6 +20,11 @@ interface PaginationLink {
     url: string | null;
     label: string;
     active: boolean;
+}
+
+interface Toast {
+    message: string;
+    type: 'success' | 'error';
 }
 
 export interface ResourceIndexProps {
@@ -183,6 +188,17 @@ export default function ResourceIndex({
     totalReviews,
 }: ResourceIndexProps) {
     const [search, setSearch] = useState(filters?.search ?? '');
+    const [toast, setToast] = useState<Toast | null>(null);
+
+    useEffect(() => {
+        if (!toast) return;
+
+        const timeout = window.setTimeout(() => {
+            setToast(null);
+        }, 3000);
+
+        return () => window.clearTimeout(timeout);
+    }, [toast]);
 
     const rows = rowsFrom(items);
     const links = linksFrom(items);
@@ -294,12 +310,32 @@ export default function ResourceIndex({
             return;
         }
 
+        setToast(null);
+
         router.post(
             route('cart.store', id),
             {},
             {
                 preserveScroll: true,
-                onSuccess: () => router.reload(),
+                preserveState: true,
+
+                onSuccess: () => {
+                    setToast({
+                        message: 'The book has been added to your cart.',
+                        type: 'success',
+                    });
+                },
+
+                onError: (errors) => {
+                    const errorMessage = Object.values(errors)[0];
+
+                    setToast({
+                        message: errorMessage
+                            ? String(errorMessage)
+                            : 'Unable to add this book to your cart. Please try again.',
+                        type: 'error',
+                    });
+                },
             },
         );
     }
@@ -351,6 +387,48 @@ export default function ResourceIndex({
             <Head title={title} />
 
             <main className="min-h-screen space-y-7 bg-background p-4 text-foreground transition-colors duration-300 sm:p-6 lg:p-8">
+                {/* Cart Notification */}
+                {toast && (
+                    <div
+                        role="alert"
+                        className="fixed right-5 top-5 z-[100] flex w-[calc(100%-2.5rem)] max-w-sm items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-card-foreground shadow-xl animate-in slide-in-from-top-3 duration-300"
+                    >
+                        <div
+                            className={`flex size-10 shrink-0 items-center justify-center rounded-full ${toast.type === 'success'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-red-100 text-red-700'
+                                }`}
+                        >
+                            {toast.type === 'success' ? (
+                                <CheckCircle2 className="size-5" />
+                            ) : (
+                                <ShoppingCart className="size-5" />
+                            )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-foreground">
+                                {toast.type === 'success'
+                                    ? 'Added to cart successfully!'
+                                    : 'Unable to add to cart'}
+                            </p>
+
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                {toast.message}
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setToast(null)}
+                            className="text-xl leading-none text-muted-foreground transition hover:text-foreground"
+                            aria-label="Close notification"
+                        >
+                            ×
+                        </button>
+                    </div>
+                )}
+
                 {/* Page Heading / Hero Banner */}
                 <header
                     className="relative isolate overflow-hidden rounded-[2rem] bg-[#541F32] bg-cover bg-center px-6 py-8 text-white shadow-sm sm:px-9 sm:py-10 lg:px-12"
@@ -436,6 +514,7 @@ export default function ResourceIndex({
                                             ),
                                         )}
                                     </p>
+
                                     <p className="text-xs text-muted-foreground">
                                         Out of 5 stars
                                     </p>
@@ -447,9 +526,11 @@ export default function ResourceIndex({
                             <p className="text-sm text-muted-foreground">
                                 Total User Reviews
                             </p>
+
                             <p className="mt-3 text-4xl font-bold text-[#541F32]">
                                 {totalReviews ?? 0}
                             </p>
+
                             <p className="mt-2 text-xs text-muted-foreground">
                                 Submitted reviews
                             </p>
@@ -581,6 +662,7 @@ export default function ResourceIndex({
 
                                                         <div>
                                                             <BookOpen className="mx-auto size-8 opacity-80" />
+
                                                             <p className="mt-4 font-serif text-xl leading-tight">
                                                                 {String(
                                                                     row.title ?? 'Library Book',
@@ -598,11 +680,12 @@ export default function ResourceIndex({
                                                 <div className="absolute right-3 top-3 z-20">
                                                     <span
                                                         className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10px] font-semibold shadow-md backdrop-blur-sm ${availability.available
-                                                                ? 'border-emerald-300/20 bg-emerald-950/90 text-emerald-300'
-                                                                : 'border-red-300/20 bg-red-950/90 text-red-300'
+                                                            ? 'border-emerald-300/20 bg-emerald-950/90 text-emerald-300'
+                                                            : 'border-red-300/20 bg-red-950/90 text-red-300'
                                                             }`}
                                                     >
                                                         <CheckCircle2 className="size-3" />
+
                                                         {availability.available
                                                             ? 'Available'
                                                             : 'Unavailable'}
@@ -764,8 +847,8 @@ export default function ResourceIndex({
                                                 >
                                                     {column.render
                                                         ? column.render(row)
-                                                        : ratingValue(row, column.key) ??
-                                                        cellValue(row, column.key)}
+                                                        : (ratingValue(row, column.key) ??
+                                                            cellValue(row, column.key))}
                                                 </td>
                                             ))}
 
@@ -806,11 +889,12 @@ export default function ResourceIndex({
                                                 <dt className="text-xs font-semibold text-muted-foreground">
                                                     {column.label}
                                                 </dt>
+
                                                 <dd className="min-w-0 break-words text-sm text-card-foreground">
                                                     {column.render
                                                         ? column.render(row)
-                                                        : ratingValue(row, column.key) ??
-                                                        cellValue(row, column.key)}
+                                                        : (ratingValue(row, column.key) ??
+                                                            cellValue(row, column.key))}
                                                 </dd>
                                             </div>
                                         ))}
@@ -844,8 +928,8 @@ export default function ResourceIndex({
                                     href={paginationHref(link.url)}
                                     preserveScroll
                                     className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
                                         }`}
                                 >
                                     {link.label
