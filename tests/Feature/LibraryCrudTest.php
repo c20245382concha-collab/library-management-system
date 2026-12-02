@@ -131,13 +131,31 @@ class LibraryCrudTest extends TestCase
             'bio' => 'Award-winning science fiction writer.',
         ])->assertRedirect(route('author-profiles.index'));
 
-        $this->post(route('genres.store'), ['genre_name' => 'Science Fiction'])
+        $this->post(route('genres.store'), [
+            'genre_name' => 'Science Fiction',
+            'cover_image_url' => 'https://images.example.test/science-fiction.jpg',
+        ])
             ->assertRedirect(route('genres.index'));
         $genre = Genre::query()->where('genre_name', 'Science Fiction')->firstOrFail();
+        $this->assertDatabaseHas('genres', [
+            'id' => $genre->id,
+            'cover_image_url' => 'https://images.example.test/science-fiction.jpg',
+        ]);
         $this->get(route('genres.show', $genre))
             ->assertInertia(fn (Assert $page) => $page->component('Genres/Show'));
-        $this->put(route('genres.update', $genre), ['genre_name' => 'Speculative Fiction'])
+        $this->get(route('genres.edit', $genre))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Genres/Edit')
+                ->where('values.cover_image_url', 'https://images.example.test/science-fiction.jpg'));
+        $this->put(route('genres.update', $genre), [
+            'genre_name' => 'Speculative Fiction',
+            'cover_image_url' => 'https://images.example.test/speculative-fiction.jpg',
+        ])
             ->assertRedirect(route('genres.index'));
+        $this->assertDatabaseHas('genres', [
+            'id' => $genre->id,
+            'cover_image_url' => 'https://images.example.test/speculative-fiction.jpg',
+        ]);
 
         $this->post(route('publishers.store'), ['publisher_name' => 'Northstar Press'])
             ->assertRedirect(route('publishers.index'));

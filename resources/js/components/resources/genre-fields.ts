@@ -11,7 +11,8 @@ export function getGenreFields(): Field[] {
         {
             name: 'cover_image_url',
             label: 'Cover Image URL',
-            type: 'text',
+            type: 'url',
+            imagePreview: true,
             required: false,
             placeholder: 'https://example.com/genre-cover.jpg',
         },

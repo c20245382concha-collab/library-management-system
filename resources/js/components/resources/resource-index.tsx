@@ -1105,7 +1105,7 @@ export default function ResourceIndex({
 
                                             {/* Genre Name */}
                                             <div className="relative z-10 flex min-h-[175px] flex-1 items-end p-5 sm:p-6">
-                                                <h3 className="w-full break-words font-serif text-2xl font-semibold leading-snug text-white drop-shadow-lg sm:text-3xl">
+                                                <h3 className="w-full break-words font-serif text-xl font-semibold leading-snug text-white drop-shadow-lg sm:text-2xl">
                                                     {genreName}
                                                 </h3>
                                             </div>

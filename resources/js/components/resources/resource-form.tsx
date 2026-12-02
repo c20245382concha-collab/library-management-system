@@ -14,8 +14,9 @@ export interface FieldOption {
 export interface Field {
     name: string;
     label: string;
-    type?: 'text' | 'email' | 'password' | 'number' | 'textarea' | 'select' | 'multi' | 'rating';
+    type?: 'text' | 'url' | 'email' | 'password' | 'number' | 'textarea' | 'select' | 'multi' | 'rating';
     required?: boolean;
+    imagePreview?: boolean;
     min?: number;
     max?: number;
     placeholder?: string;
@@ -401,6 +402,16 @@ export default function ResourceForm({
                                                     {error}
                                                 </p>
                                             )}
+
+                                            {field.imagePreview &&
+                                                typeof form.data[field.name] === 'string' &&
+                                                /^https?:\/\//i.test(form.data[field.name] as string) && (
+                                                    <img
+                                                        src={form.data[field.name] as string}
+                                                        alt={`${field.label} preview`}
+                                                        className="mt-3 max-h-48 w-full rounded-xl border border-[#eadfda] object-cover dark:border-[#4a3a40]"
+                                                    />
+                                                )}
 
                                             {!error && field.type === 'multi' && (
                                                 <p className="text-xs text-[#a28e8e] dark:text-[#c2aeb2]">
