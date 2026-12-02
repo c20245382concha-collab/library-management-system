@@ -24,6 +24,12 @@ class GenreRequest extends FormRequest
                 Rule::unique('genres', 'genre_name')
                     ->ignore($genre?->id),
             ],
+
+            'cover_image_url' => [
+                'nullable',
+                'url',
+                'max:2048',
+            ],
         ];
     }
 }

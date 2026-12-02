@@ -12,6 +12,7 @@ class GenreService
         return Genre::query()
             ->when($search, function ($query, $search) {
                 $search = '%'.mb_strtolower(trim($search)).'%';
+
                 $query->whereRaw('LOWER(genre_name) LIKE ?', [$search]);
             })
             ->latest()
@@ -40,6 +41,10 @@ class GenreService
     {
         return [
             'genre_name' => trim(strip_tags($data['genre_name'])),
+
+            'cover_image_url' => !empty($data['cover_image_url'])
+                ? trim($data['cover_image_url'])
+                : null,
         ];
     }
 }

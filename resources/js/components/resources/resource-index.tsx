@@ -1063,6 +1063,77 @@ export default function ResourceIndex({
                             </div>
                         )}
                     </section>
+                ) : isGenreResource ? (
+                    /* Genres Page - Genre Cards with Cover Images */
+                    <section>
+                        {rows.length > 0 ? (
+                            <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                {rows.map((row, index) => {
+                                    const genreName = String(
+                                        row.genre_name ??
+                                            row.name ??
+                                            'Untitled Genre',
+                                    );
+
+                                    const genreImage = getCoverImage(
+                                        row.cover_image_url,
+                                    );
+
+                                    return (
+                                        <article
+                                            key={String(row.id ?? index)}
+                                            className="group relative flex min-h-[230px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#8E5368]/35 bg-[#321D28] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#A3264B]/60 hover:shadow-[0_14px_30px_rgba(84,31,50,0.25)]"
+                                        >
+                                            {/* Genre Cover Image / Fallback */}
+                                            <div
+                                                className="absolute inset-0 bg-gradient-to-br from-[#541F32] via-[#762F43] to-[#A3264B] bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                                                style={
+                                                    genreImage
+                                                        ? {
+                                                              backgroundImage: `url("${genreImage}")`,
+                                                          }
+                                                        : undefined
+                                                }
+                                            />
+
+                                            {/* Image Overlay */}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-[#241019]/95 via-[#321725]/45 to-[#541F32]/20" />
+
+                                            {/* Decorative Elements */}
+                                            <div className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full border-[18px] border-white/10 transition-transform duration-500 group-hover:scale-110" />
+                                            <div className="pointer-events-none absolute -bottom-16 -left-10 size-40 rounded-full border border-white/10" />
+
+                                            {/* Genre Name */}
+                                            <div className="relative z-10 flex min-h-[175px] flex-1 items-end p-5 sm:p-6">
+                                                <h3 className="w-full break-words font-serif text-2xl font-semibold leading-snug text-white drop-shadow-lg sm:text-3xl">
+                                                    {genreName}
+                                                </h3>
+                                            </div>
+
+                                            {/* Genre Actions */}
+                                            <div className="relative z-10 flex items-center justify-end border-t border-white/15 bg-[#241019]/55 px-4 py-2 backdrop-blur-sm">
+                                                <ActionButtons row={row} />
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <div className="rounded-3xl border border-dashed border-border bg-card px-6 py-16 text-center">
+                                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                                    <BookOpen className="size-7" />
+                                </div>
+
+                                <h3 className="mt-5 font-serif text-2xl text-foreground">
+                                    No genres found
+                                </h3>
+
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                    Try another search or add a new genre to your library.
+                                </p>
+                            </div>
+                        )}
+                    </section>
                 ) : (
                     /* Generic Resource Table */
                     <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

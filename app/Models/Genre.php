@@ -9,6 +9,7 @@ class Genre extends Model
 {
     protected $fillable = [
         'genre_name',
+        'cover_image_url',
     ];
 
     public function books(): BelongsToMany

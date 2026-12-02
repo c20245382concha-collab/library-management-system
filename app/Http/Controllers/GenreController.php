@@ -23,7 +23,9 @@ class GenreController extends Controller
             'items' => $this->genreService->getAll(
                 search: $request->validated('search')
             ),
-            'columns' => [['key' => 'genre_name', 'label' => 'Genre']],
+            'columns' => [
+                ['key' => 'genre_name', 'label' => 'Genre'],
+            ],
             'filters' => $request->safe()->only('search'),
         ]);
     }
@@ -40,7 +42,8 @@ class GenreController extends Controller
     {
         $this->genreService->create($request->validated());
 
-        return to_route('genres.index')->with('success', 'Genre created successfully.');
+        return to_route('genres.index')
+            ->with('success', 'Genre created successfully.');
     }
 
     public function show(Genre $genre): Response
@@ -48,7 +51,9 @@ class GenreController extends Controller
         return Inertia::render('Genres/Show', [
             'title' => 'Genre',
             'item' => $genre,
-            'columns' => [['key' => 'genre_name', 'label' => 'Genre']],
+            'columns' => [
+                ['key' => 'genre_name', 'label' => 'Genre'],
+            ],
         ]);
     }
 
@@ -58,7 +63,10 @@ class GenreController extends Controller
             'title' => 'Genre',
             'resource' => 'genres',
             'recordId' => $genre->id,
-            'values' => $genre->only('genre_name'),
+            'values' => $genre->only([
+                'genre_name',
+                'cover_image_url',
+            ]),
         ]);
     }
 
@@ -66,13 +74,15 @@ class GenreController extends Controller
     {
         $this->genreService->update($genre, $request->validated());
 
-        return to_route('genres.index')->with('success', 'Genre updated successfully.');
+        return to_route('genres.index')
+            ->with('success', 'Genre updated successfully.');
     }
 
     public function destroy(Genre $genre): RedirectResponse
     {
         $this->genreService->delete($genre);
 
-        return to_route('genres.index')->with('success', 'Genre deleted successfully.');
+        return to_route('genres.index')
+            ->with('success', 'Genre deleted successfully.');
     }
 }

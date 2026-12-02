@@ -6,6 +6,14 @@ export function getGenreFields(): Field[] {
             name: 'genre_name',
             label: 'Genre Name',
             required: true,
+            placeholder: 'Enter genre name',
+        },
+        {
+            name: 'cover_image_url',
+            label: 'Cover Image URL',
+            type: 'text',
+            required: false,
+            placeholder: 'https://example.com/genre-cover.jpg',
         },
     ];
 }
