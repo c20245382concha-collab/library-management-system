@@ -72,4 +72,14 @@ class User extends Authenticatable
     {
         return $this->role?->role_name === 'Member/Student';
     }
+
+    public function hasBorrowedBook(int $bookId): bool
+    {
+        return $this->borrowingRequests()
+            ->whereIn('status', ['borrowed', 'returned'])
+            ->whereHas('items', function ($query) use ($bookId) {
+                $query->where('book_id', $bookId);
+            })
+            ->exists();
+    }
 }

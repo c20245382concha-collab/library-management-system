@@ -19,11 +19,13 @@ class BookService
         return Book::query()
             ->with(['author', 'publisher', 'genres'])
             ->when($search, function ($query, $search) {
+                $search = '%'.mb_strtolower(trim($search)).'%';
+
                 $query->where(function ($query) use ($search) {
-                    $query->where('title', 'like', "%{$search}%")
-                        ->orWhere('isbn', 'like', "%{$search}%")
+                    $query->whereRaw('LOWER(title) LIKE ?', [$search])
+                        ->orWhereRaw('LOWER(isbn) LIKE ?', [$search])
                         ->orWhereHas('author', function ($query) use ($search) {
-                            $query->where('name', 'like', "%{$search}%");
+                            $query->whereRaw('LOWER(name) LIKE ?', [$search]);
                         });
                 });
             })

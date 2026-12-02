@@ -17,4 +17,21 @@ class ReviewCreateRequest extends FormRequest
             'book_id' => ['sometimes', 'nullable', 'integer', 'exists:books,id'],
         ];
     }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            $bookId = (int) $this->input('book_id');
+
+            if (
+                $bookId > 0
+                && $this->user()?->hasBorrowedBook($bookId) !== true
+            ) {
+                $validator->errors()->add(
+                    'book_id',
+                    'You can only review a book after borrowing it.'
+                );
+            }
+        });
+    }
 }

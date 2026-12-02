@@ -219,7 +219,45 @@ class LibraryCrudTest extends TestCase
         $this->get(route('reviews.create', ['book_id' => 999999]))
             ->assertSessionHasErrors('book_id');
         $this->get(route('books.show', $book))
-            ->assertInertia(fn (Assert $page) => $page->component('Books/Show'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Books/Show')
+                ->where('canReview', false));
+        $this->post(route('reviews.store'), [
+            'book_id' => $book->id,
+            'stars' => 5,
+            'comment' => 'A thoughtful book.',
+        ])->assertSessionHasErrors('book_id');
+
+        $member->cartItems()->create([
+            'book_id' => $book->id,
+            'quantity' => 1,
+        ]);
+        $this->post(route('borrowing-requests.book', $book))
+            ->assertRedirect(route('borrowing-requests.mine'));
+        $request = BorrowingRequest::query()
+            ->where('user_id', $member->id)
+            ->whereHas('items', fn ($query) => $query->where('book_id', $book->id))
+            ->firstOrFail();
+        $this->assertDatabaseCount('borrowing_request_items', 1);
+        $this->assertDatabaseHas('cart_items', [
+            'user_id' => $member->id,
+            'book_id' => $book->id,
+        ]);
+
+        $this->actingAs($admin);
+        $this->get(route('borrowing-requests.index'))
+            ->assertInertia(fn (Assert $page) => $page->component('BorrowingRequests/Index'));
+        $this->patch(route('borrowing-requests.approve', $request))->assertRedirect();
+        $this->patch(route('borrowing-requests.issue', $request))->assertRedirect();
+        $this->assertDatabaseHas('books', ['id' => $book->id, 'available_copies' => 1]);
+        $this->patch(route('borrowing-requests.return', $request))->assertRedirect();
+        $this->assertDatabaseHas('books', ['id' => $book->id, 'available_copies' => 2]);
+
+        $this->actingAs($member);
+        $this->get(route('books.show', $book))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Books/Show')
+                ->where('canReview', true));
         $this->post(route('reviews.store'), [
             'book_id' => $book->id,
             'stars' => 5,
@@ -234,28 +272,6 @@ class LibraryCrudTest extends TestCase
             'comment' => 'Still highly recommended.',
         ])->assertRedirect(route('books.show', $book));
         $this->assertDatabaseHas('reviews', ['id' => $review->id, 'user_id' => $member->id, 'stars' => 4]);
-
-        $member->cartItems()->create([
-            'book_id' => $book->id,
-            'quantity' => 1,
-        ]);
-        $this->post(route('borrowing-requests.store'))
-            ->assertRedirect();
-        $request = BorrowingRequest::query()
-            ->where('user_id', $member->id)
-            ->whereHas('items', fn ($query) => $query->where('book_id', $book->id))
-            ->firstOrFail();
-
-        $this->actingAs($admin);
-        $this->get(route('borrowing-requests.index'))
-            ->assertInertia(fn (Assert $page) => $page->component('BorrowingRequests/Index'));
-        $this->patch(route('borrowing-requests.approve', $request))->assertRedirect();
-        $this->patch(route('borrowing-requests.issue', $request))->assertRedirect();
-        $this->assertDatabaseHas('books', ['id' => $book->id, 'available_copies' => 1]);
-        $this->patch(route('borrowing-requests.return', $request))->assertRedirect();
-        $this->assertDatabaseHas('books', ['id' => $book->id, 'available_copies' => 2]);
-
-        $this->actingAs($member);
         $this->get(route('borrowing-requests.mine'))
             ->assertInertia(fn (Assert $page) => $page->component('BorrowingRequests/MyRequests'));
         $this->delete(route('reviews.destroy', $review))->assertRedirect(route('books.index'));
@@ -293,6 +309,50 @@ class LibraryCrudTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('requests.data', 1)
                 ->where('requests.data.0.user.name', 'Morgan Searchable'));
+    }
+
+    public function test_resource_search_matches_lowercase_queries_against_uppercase_data(): void
+    {
+        $admin = $this->userWithRole('Admin/Librarian');
+        $book = $this->createBook();
+        $book->update(['title' => 'CASE SEARCH BOOK']);
+        $book->author->update(['name' => 'CASE SEARCH AUTHOR']);
+        $book->publisher->update(['publisher_name' => 'CASE SEARCH PUBLISHER']);
+        $genre = Genre::query()->create(['genre_name' => 'CASE SEARCH GENRE']);
+        $book->genres()->attach($genre);
+
+        $member = $this->userWithRole('Member/Student');
+        $member->update([
+            'name' => 'CASE SEARCH MEMBER',
+            'email' => 'CASE-SEARCH-MEMBER@example.test',
+        ]);
+        $systemReview = SystemReview::query()->create([
+            'name' => 'CASE SEARCH REVIEW',
+            'email' => 'CASE-SEARCH-REVIEW@example.test',
+            'rating' => 5,
+            'feedback' => 'Helpful feedback.',
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->get(route('books.index', ['search' => 'case search book']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('items.data.0.id', $book->id));
+        $this->get(route('authors.index', ['search' => 'case search author']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('items.data.0.id', $book->author->id));
+        $this->get(route('publishers.index', ['search' => 'case search publisher']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('items.data.0.id', $book->publisher->id));
+        $this->get(route('genres.index', ['search' => 'case search genre']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('items.data.0.id', $genre->id));
+        $this->get(route('users.index', ['search' => 'case search member']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('items.data.0.id', $member->id));
+        $this->get(route('system-reviews.index', ['search' => 'case search review']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('reviews.data.0.id', $systemReview->id));
     }
 
     public function test_deleting_records_with_dependents_returns_a_recoverable_error(): void

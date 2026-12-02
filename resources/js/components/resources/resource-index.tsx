@@ -1,12 +1,14 @@
 import AppLayout from '@/layouts/app-layout';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ArrowRight,
     BookOpen,
     CheckCircle2,
     Eye,
+    RectangleHorizontal,
+    RectangleVertical,
     Pencil,
     Plus,
     Search,
@@ -21,6 +23,8 @@ interface PaginationLink {
     label: string;
     active: boolean;
 }
+
+type BookView = 'compact' | 'comfortable';
 
 export interface ResourceIndexProps {
     title: string;
@@ -87,13 +91,15 @@ function cellValue(row: Row, path: string): string {
     if (
         path === 'profile.bio' ||
         path === 'author_profile.bio' ||
-        path === 'bio'
+        path === 'bio' ||
+        path === 'description'
     ) {
-        const biography = String(value);
+        const text = String(value);
+        const limit = path === 'description' ? 150 : 100;
 
-        return biography.length > 100
-            ? `${biography.slice(0, 100).trim()}...`
-            : biography;
+        return text.length > limit
+            ? `${text.slice(0, limit).trim()}...`
+            : text;
     }
 
     return String(value);
@@ -159,13 +165,13 @@ function formatAvailability(row: Row): {
 
     return availableCopies > 0
         ? {
-            label: `${availableCopies} ${availableCopies === 1 ? 'copy' : 'copies'} available`,
-            available: true,
-        }
+              label: `${availableCopies} ${availableCopies === 1 ? 'copy' : 'copies'} available`,
+              available: true,
+          }
         : {
-            label: 'Currently unavailable',
-            available: false,
-        };
+              label: 'Currently unavailable',
+              available: false,
+          };
 }
 
 export default function ResourceIndex({
@@ -183,6 +189,28 @@ export default function ResourceIndex({
     totalReviews,
 }: ResourceIndexProps) {
     const [search, setSearch] = useState(filters?.search ?? '');
+    const [borrowingBookId, setBorrowingBookId] = useState<
+        string | number | null
+    >(null);
+
+    const [bookView, setBookView] = useState<BookView>('compact');
+    const [viewLoaded, setViewLoaded] = useState(false);
+
+    useEffect(() => {
+        const savedView = localStorage.getItem('abcl-book-view');
+
+        if (savedView === 'compact' || savedView === 'comfortable') {
+            setBookView(savedView);
+        }
+
+        setViewLoaded(true);
+    }, []);
+
+    useEffect(() => {
+        if (viewLoaded) {
+            localStorage.setItem('abcl-book-view', bookView);
+        }
+    }, [bookView, viewLoaded]);
 
     const rows = rowsFrom(items);
     const links = linksFrom(items);
@@ -214,52 +242,52 @@ export default function ResourceIndex({
     const heroImage = isBookCatalogue
         ? 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1800&q=85'
         : isAuthorResource
-            ? 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1800&q=85'
-            : isPublisherResource
-                ? 'https://images.unsplash.com/photo-1504270997636-07ddfbd48945?auto=format&fit=crop&w=1800&q=85'
-                : isGenreResource
-                    ? 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85'
-                    : isUserResource
-                        ? 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=85'
-                        : isReviewResource
-                            ? 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
-                            : isSystemReviewResource
-                                ? 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=85'
-                                : null;
+          ? 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1800&q=85'
+          : isPublisherResource
+            ? 'https://images.unsplash.com/photo-1504270997636-07ddfbd48945?auto=format&fit=crop&w=1800&q=85'
+            : isGenreResource
+              ? 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85'
+              : isUserResource
+                ? 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=85'
+                : isReviewResource
+                  ? 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
+                  : isSystemReviewResource
+                    ? 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=85'
+                    : null;
 
     const heroTitle = isBookCatalogue
         ? 'Explore the Collection'
         : isAuthorResource
-            ? 'Meet the Authors'
-            : isPublisherResource
-                ? 'Our Publishing Partners'
-                : isGenreResource
-                    ? 'Explore Book Genres'
-                    : isUserResource
-                        ? 'Our Library Community'
-                        : isReviewResource
-                            ? 'Reader Reviews'
-                            : isSystemReviewResource
-                                ? 'Community Feedback'
-                                : title;
+          ? 'Meet the Authors'
+          : isPublisherResource
+            ? 'Our Publishing Partners'
+            : isGenreResource
+              ? 'Explore Book Genres'
+              : isUserResource
+                ? 'Our Library Community'
+                : isReviewResource
+                  ? 'Reader Reviews'
+                  : isSystemReviewResource
+                    ? 'Community Feedback'
+                    : title;
 
     const heroDescription =
         description ??
         (isBookCatalogue
             ? 'Discover stories, knowledge, and new perspectives from our library collection.'
             : isAuthorResource
-                ? 'Discover the creative minds behind the stories, ideas, and knowledge in our library.'
-                : isPublisherResource
-                    ? 'Explore the publishers who bring books, stories, and knowledge to our library.'
-                    : isGenreResource
-                        ? 'Explore different genres, discover your favorite reading styles, and find your next great read.'
-                        : isUserResource
-                            ? 'Manage library members and keep our reading community connected.'
-                            : isReviewResource
-                                ? 'Explore reader feedback, ratings, and reviews to discover what our library community thinks about its books.'
-                                : isSystemReviewResource
-                                    ? 'See how library users rate their experience and share feedback to help us improve our library services.'
-                                    : `Manage and organize your library ${title.toLowerCase()}.`);
+              ? 'Discover the creative minds behind the stories, ideas, and knowledge in our library.'
+              : isPublisherResource
+                ? 'Explore the publishers who bring books, stories, and knowledge to our library.'
+                : isGenreResource
+                  ? 'Explore different genres, discover your favorite reading styles, and find your next great read.'
+                  : isUserResource
+                    ? 'Manage library members and keep our reading community connected.'
+                    : isReviewResource
+                      ? 'Explore reader feedback, ratings, and reviews to discover what our library community thinks about its books.'
+                      : isSystemReviewResource
+                        ? 'See how library users rate their experience and share feedback to help us improve our library services.'
+                        : `Manage and organize your library ${title.toLowerCase()}.`);
 
     function searchItems(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -304,10 +332,27 @@ export default function ResourceIndex({
         );
     }
 
+    function requestBook(id: unknown) {
+        if (typeof id !== 'string' && typeof id !== 'number') {
+            return;
+        }
+
+        setBorrowingBookId(id);
+
+        router.post(
+            route('borrowing-requests.book', id),
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setBorrowingBookId(null),
+            },
+        );
+    }
+
     function ActionButtons({ row }: { row: Row }) {
         return (
             <div className="flex items-center gap-1">
-                {canShow && (
+                {canShow && !(isBookCatalogue && !canManage) && (
                     <Link
                         aria-label={`View ${title}`}
                         title="View"
@@ -357,7 +402,7 @@ export default function ResourceIndex({
                     style={
                         heroImage
                             ? {
-                                backgroundImage: `
+                                  backgroundImage: `
                                     linear-gradient(
                                         90deg,
                                         rgba(45, 12, 27, 0.96) 0%,
@@ -366,12 +411,11 @@ export default function ResourceIndex({
                                     ),
                                     url('${heroImage}')
                                 `,
-                            }
+                              }
                             : undefined
                     }
                 >
                     <div className="absolute -right-10 -top-16 -z-10 size-52 rounded-full border-[30px] border-white/5" />
-
                     <div className="absolute -bottom-24 right-36 -z-10 size-48 rounded-full bg-[#A3264B]/30 blur-2xl" />
 
                     <div className="relative flex flex-wrap items-end justify-between gap-6">
@@ -427,13 +471,13 @@ export default function ResourceIndex({
                                         )}
                                         {'☆'.repeat(
                                             5 -
-                                            Math.max(
-                                                0,
-                                                Math.min(
-                                                    5,
-                                                    Math.round(averageRating ?? 0),
+                                                Math.max(
+                                                    0,
+                                                    Math.min(
+                                                        5,
+                                                        Math.round(averageRating ?? 0),
+                                                    ),
                                                 ),
-                                            ),
                                         )}
                                     </p>
 
@@ -505,47 +549,107 @@ export default function ResourceIndex({
                             <span className="hidden sm:inline">Search</span>
                         </button>
                     </form>
+
+                    {/* Book Display Selector */}
+                    {isBookCatalogue && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#8E5368]/30 bg-card p-3">
+                            <div>
+                                <p className="text-sm font-semibold text-foreground">
+                                    Book Display
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Choose your preferred card layout.
+                                </p>
+                            </div>
+
+                            <div className="flex items-center gap-1 rounded-xl border border-border bg-background p-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setBookView('compact')}
+                                    aria-pressed={bookView === 'compact'}
+                                    className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${
+                                        bookView === 'compact'
+                                            ? 'bg-[#762F43] text-white shadow-sm'
+                                            : 'text-muted-foreground hover:bg-accent'
+                                    }`}
+                                >
+                                    <RectangleHorizontal className="size-4" />
+                                    Horizontal
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setBookView('comfortable')}
+                                    aria-pressed={bookView === 'comfortable'}
+                                    className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${
+                                        bookView === 'comfortable'
+                                            ? 'bg-[#762F43] text-white shadow-sm'
+                                            : 'text-muted-foreground hover:bg-accent'
+                                    }`}
+                                >
+                                    <RectangleVertical className="size-4" />
+                                    Vertical
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </section>
 
                 {/* Book Catalogue */}
                 {isBookCatalogue ? (
                     <section>
                         {rows.length > 0 ? (
-                            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            <div
+                                className={`grid items-stretch ${
+                                    bookView === 'compact'
+                                        ? 'grid-cols-1 gap-3 lg:grid-cols-2'
+                                        : 'gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                                }`}
+                            >
                                 {rows.map((row, index) => {
                                     const image = getCoverImage(row.cover_image);
                                     const availability = formatAvailability(row);
 
                                     const genres = Array.isArray(row.genres)
                                         ? row.genres
-                                            .map((genre) => {
-                                                if (
-                                                    typeof genre === 'object' &&
-                                                    genre !== null
-                                                ) {
-                                                    return String(
-                                                        (
-                                                            genre as Record<
-                                                                string,
-                                                                unknown
-                                                            >
-                                                        ).genre_name ?? '',
-                                                    );
-                                                }
+                                              .map((genre) => {
+                                                  if (
+                                                      typeof genre === 'object' &&
+                                                      genre !== null
+                                                  ) {
+                                                      return String(
+                                                          (
+                                                              genre as Record<
+                                                                  string,
+                                                                  unknown
+                                                              >
+                                                          ).genre_name ?? '',
+                                                      );
+                                                  }
 
-                                                return '';
-                                            })
-                                            .filter(Boolean)
+                                                  return '';
+                                              })
+                                              .filter(Boolean)
                                         : [];
+
+                                    const compact = bookView === 'compact';
 
                                     return (
                                         <article
                                             key={String(row.id ?? index)}
-                                            className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[#8E5368]/40 bg-[#281720] shadow-[0_8px_28px_rgba(40,10,25,0.12)] transition duration-300 hover:-translate-y-1 hover:border-[#C17B94]/70 hover:shadow-[0_16px_35px_rgba(84,31,50,0.22)]"
+                                            className={`group flex min-w-0 overflow-hidden border border-[#8E5368]/40 bg-gradient-to-b from-[#321D28] to-[#24171E] shadow-[0_8px_24px_rgba(40,10,25,0.20)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(40,10,25,0.32)] ${
+                                                compact
+                                                    ? 'min-h-[190px] flex-row rounded-xl'
+                                                    : 'h-full flex-col rounded-[1.5rem]'
+                                            }`}
                                         >
-                                            {/* Book Cover Display */}
+                                            {/* Book Cover */}
                                             <div
-                                                className="relative flex h-64 items-center justify-center overflow-hidden border-b border-[#9B6478]/30 p-6"
+                                                className={`relative flex shrink-0 items-center justify-center overflow-hidden ${
+                                                    compact
+                                                        ? 'min-h-[190px] w-32 p-3 sm:w-40 md:w-44'
+                                                        : 'h-64 w-full p-5'
+                                                }`}
                                                 style={{
                                                     background: `
                                                         radial-gradient(
@@ -563,48 +667,79 @@ export default function ResourceIndex({
                                                     `,
                                                 }}
                                             >
-                                                {/* Decorative background circles */}
                                                 <div className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full border border-[#F4C9D2]/10" />
                                                 <div className="pointer-events-none absolute -right-7 -top-11 size-36 rounded-full border border-[#F4C9D2]/10" />
                                                 <div className="pointer-events-none absolute -bottom-16 -left-12 size-48 rounded-full border border-[#F4C9D2]/10" />
 
-                                                {/* Soft background glow */}
                                                 <div className="pointer-events-none absolute bottom-5 left-1/2 h-12 w-36 -translate-x-1/2 rounded-full bg-[#E5A7BA]/20 blur-2xl" />
 
                                                 {image ? (
                                                     <img
                                                         src={image}
                                                         alt={`Cover of ${String(row.title ?? 'book')}`}
-                                                        className="relative z-10 h-full max-w-[65%] object-contain drop-shadow-[0_15px_12px_rgba(0,0,0,0.45)] transition duration-500 group-hover:scale-105 group-hover:-translate-y-1"
+                                                        className={`relative z-10 object-contain drop-shadow-[0_15px_12px_rgba(0,0,0,0.45)] transition duration-500 group-hover:scale-105 group-hover:-translate-y-1 ${
+                                                            compact
+                                                                ? 'h-[150px] max-w-[85%]'
+                                                                : 'h-full max-w-[65%]'
+                                                        }`}
                                                         loading="lazy"
                                                     />
                                                 ) : (
-                                                    <div className="relative z-10 flex h-full w-[65%] flex-col items-center justify-between rounded-sm border border-[#D9A5B5]/60 bg-gradient-to-br from-[#75364F] via-[#541F32] to-[#321725] p-5 text-center text-[#FCE9ED] shadow-[0_15px_20px_rgba(0,0,0,0.35)]">
+                                                    <div
+                                                        className={`relative z-10 flex flex-col items-center justify-between rounded-sm border border-[#D9A5B5]/60 bg-gradient-to-br from-[#75364F] via-[#541F32] to-[#321725] text-center text-[#FCE9ED] shadow-[0_15px_20px_rgba(0,0,0,0.35)] ${
+                                                            compact
+                                                                ? 'h-[150px] w-[85%] p-2'
+                                                                : 'h-full w-[65%] p-5'
+                                                        }`}
+                                                    >
                                                         <div className="h-1 w-9 bg-[#DFAAB8]" />
 
                                                         <div>
-                                                            <BookOpen className="mx-auto size-8 opacity-80" />
+                                                            <BookOpen
+                                                                className={`mx-auto opacity-80 ${
+                                                                    compact
+                                                                        ? 'size-6'
+                                                                        : 'size-8'
+                                                                }`}
+                                                            />
 
-                                                            <p className="mt-4 font-serif text-xl leading-tight">
+                                                            <p
+                                                                className={`mt-2 line-clamp-3 font-serif leading-tight ${
+                                                                    compact
+                                                                        ? 'text-xs'
+                                                                        : 'text-xl'
+                                                                }`}
+                                                            >
                                                                 {String(
                                                                     row.title ?? 'Library Book',
                                                                 )}
                                                             </p>
                                                         </div>
 
-                                                        <span className="text-[9px] font-semibold uppercase tracking-[0.2em]">
+                                                        <span className="text-[8px] font-semibold uppercase tracking-[0.15em]">
                                                             ABCL Library
                                                         </span>
                                                     </div>
                                                 )}
 
                                                 {/* Availability Badge */}
-                                                <div className="absolute right-3 top-3 z-20">
+                                                <div
+                                                    className={`absolute z-20 ${
+                                                        compact
+                                                            ? 'right-1.5 top-1.5'
+                                                            : 'right-4 top-4'
+                                                    }`}
+                                                >
                                                     <span
-                                                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10px] font-semibold shadow-md backdrop-blur-sm ${availability.available
-                                                            ? 'border-emerald-300/20 bg-emerald-950/90 text-emerald-300'
-                                                            : 'border-red-300/20 bg-red-950/90 text-red-300'
-                                                            }`}
+                                                        className={`inline-flex items-center gap-1 rounded-full border font-semibold shadow-md backdrop-blur-sm ${
+                                                            compact
+                                                                ? 'px-2 py-1 text-[9px]'
+                                                                : 'px-3 py-1.5 text-[10px]'
+                                                        } ${
+                                                            availability.available
+                                                                ? 'border-emerald-300/20 bg-emerald-950/90 text-emerald-300'
+                                                                : 'border-red-300/20 bg-red-950/90 text-red-300'
+                                                        }`}
                                                     >
                                                         <CheckCircle2 className="size-3" />
 
@@ -614,54 +749,91 @@ export default function ResourceIndex({
                                                     </span>
                                                 </div>
 
-                                                {/* Small decorative accent */}
-                                                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-center gap-2 opacity-40">
-                                                    <span className="h-px flex-1 bg-[#E9B6C5]" />
-                                                    <span className="size-1.5 rotate-45 border border-[#E9B6C5]" />
-                                                    <span className="h-px flex-1 bg-[#E9B6C5]" />
-                                                </div>
+                                                {!compact && (
+                                                    <div className="absolute bottom-2 left-3 right-3 flex items-center justify-center gap-2 opacity-40">
+                                                        <span className="h-px flex-1 bg-[#E9B6C5]" />
+                                                        <span className="size-1.5 rotate-45 border border-[#E9B6C5]" />
+                                                        <span className="h-px flex-1 bg-[#E9B6C5]" />
+                                                    </div>
+                                                )}
                                             </div>
 
-                                            {/* Book Details */}
-                                            <div className="flex flex-1 flex-col bg-gradient-to-b from-[#321D28] to-[#24171E] p-5">
-                                                <div className="flex min-h-6 flex-wrap gap-1.5">
+                                            {/* Book Information */}
+                                            <div
+                                                className={`flex min-w-0 flex-1 flex-col ${
+                                                    compact
+                                                        ? 'justify-center p-3 sm:p-4'
+                                                        : 'p-5'
+                                                }`}
+                                            >
+                                                {/* Genres */}
+                                                <div
+                                                    className={`flex flex-wrap gap-1.5 ${
+                                                        compact ? 'min-h-5' : 'min-h-6'
+                                                    }`}
+                                                >
                                                     {genres.slice(0, 2).map((genre) => (
                                                         <span
                                                             key={genre}
-                                                            className="rounded-full border border-[#A96A80]/30 bg-[#6B344B]/40 px-2.5 py-1 text-[10px] font-semibold text-[#F0C7D3]"
+                                                            className={`rounded-full border border-[#A96A80]/30 bg-[#6B344B]/40 font-semibold text-[#F0C7D3] ${
+                                                                compact
+                                                                    ? 'px-1.5 py-0.5 text-[8px]'
+                                                                    : 'px-2.5 py-1 text-[10px]'
+                                                            }`}
                                                         >
                                                             {genre}
                                                         </span>
                                                     ))}
                                                 </div>
 
-                                                <h3 className="mt-3 line-clamp-2 font-serif text-xl leading-snug text-[#FCE9ED]">
+                                                {/* Title */}
+                                                <h3
+                                                    className={`line-clamp-2 break-words font-serif leading-snug text-[#FCE9ED] ${
+                                                        compact
+                                                            ? 'mt-1.5 text-base'
+                                                            : 'mt-3 min-h-[2.5em] text-xl'
+                                                    }`}
+                                                >
                                                     {String(
                                                         row.title ?? 'Untitled Book',
                                                     )}
                                                 </h3>
 
-                                                <p className="mt-2 text-sm text-[#D3B7C1]">
+                                                {/* Author */}
+                                                <p
+                                                    className={`line-clamp-1 break-words text-[#D3B7C1] ${
+                                                        compact
+                                                            ? 'mt-1 text-xs'
+                                                            : 'mt-2 text-sm'
+                                                    }`}
+                                                >
                                                     {row.author &&
-                                                        typeof row.author === 'object'
+                                                    typeof row.author === 'object'
                                                         ? `By ${String((row.author as Record<string, unknown>).name ?? 'Unknown author')}`
                                                         : 'Author information unavailable'}
                                                 </p>
 
-                                                <div className="mt-4 space-y-1 border-t border-[#A96A80]/25 pt-3 text-xs text-[#C9AAB6]">
-                                                    <p>
+                                                {/* Book Information */}
+                                                <div
+                                                    className={`space-y-1 border-t border-[#A96A80]/25 text-[#C9AAB6] ${
+                                                        compact
+                                                            ? 'mt-2 pt-2 text-[10px]'
+                                                            : 'mt-4 pt-3 text-xs'
+                                                    }`}
+                                                >
+                                                    <p className="line-clamp-1 break-words">
                                                         Publisher:{' '}
                                                         <span className="font-medium text-[#F4DCE3]">
                                                             {row.publisher &&
-                                                                typeof row.publisher === 'object'
+                                                            typeof row.publisher === 'object'
                                                                 ? String(
-                                                                    (
-                                                                        row.publisher as Record<
-                                                                            string,
-                                                                            unknown
-                                                                        >
-                                                                    ).publisher_name ?? '—',
-                                                                )
+                                                                      (
+                                                                          row.publisher as Record<
+                                                                              string,
+                                                                              unknown
+                                                                          >
+                                                                      ).publisher_name ?? '—',
+                                                                  )
                                                                 : '—'}
                                                         </span>
                                                     </p>
@@ -681,36 +853,87 @@ export default function ResourceIndex({
                                                 </div>
 
                                                 {/* Card Actions */}
-                                                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#A96A80]/25 pt-3">
-                                                    <Link
-                                                        href={route(
-                                                            routes.show,
-                                                            row.id as string | number,
-                                                        )}
-                                                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#E6A6BA] transition hover:text-white"
-                                                    >
-                                                        View details
-                                                        <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-                                                    </Link>
+                                                <div
+                                                    className={`mt-auto border-t border-[#A96A80]/25 ${
+                                                        compact ? 'pt-2' : 'pt-3'
+                                                    }`}
+                                                >
+                                                    {!canManage ? (
+                                                        <div
+                                                            className={`grid gap-1.5 ${
+                                                                compact
+                                                                    ? 'grid-cols-3'
+                                                                    : 'grid-cols-2'
+                                                            }`}
+                                                        >
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    requestBook(row.id)
+                                                                }
+                                                                disabled={
+                                                                    !availability.available ||
+                                                                    borrowingBookId === row.id
+                                                                }
+                                                                className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-lg bg-[#FCE9ED] font-bold text-[#541F32] shadow-sm transition hover:bg-white hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                                    compact
+                                                                        ? 'h-9 px-2 text-[10px]'
+                                                                        : 'h-10 px-2 text-xs'
+                                                                }`}
+                                                            >
+                                                                <BookOpen className="size-3.5 shrink-0" />
+                                                                <span>Borrow</span>
+                                                            </button>
 
-                                                    <div className="flex items-center gap-1">
-                                                        {!canManage &&
-                                                            availability.available && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        addToCart(row.id)
-                                                                    }
-                                                                    title="Add to Cart"
-                                                                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#FCE9ED] px-3 text-xs font-semibold text-[#541F32] transition hover:bg-white"
-                                                                >
-                                                                    <ShoppingCart className="size-4" />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    addToCart(row.id)
+                                                                }
+                                                                disabled={!availability.available}
+                                                                className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-[#E6A6BA]/60 bg-[#6B344B]/40 font-bold text-[#FCE9ED] transition hover:border-[#F4C9D2] hover:bg-[#8A435F] disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                                    compact
+                                                                        ? 'h-9 px-2 text-[10px]'
+                                                                        : 'h-10 px-2 text-xs'
+                                                                }`}
+                                                            >
+                                                                <ShoppingCart className="size-3.5 shrink-0" />
+                                                                <span className="whitespace-nowrap">
                                                                     Add to Cart
-                                                                </button>
-                                                            )}
+                                                                </span>
+                                                            </button>
 
-                                                        <ActionButtons row={row} />
-                                                    </div>
+                                                            <Link
+                                                                href={route(
+                                                                    routes.show,
+                                                                    row.id as string | number,
+                                                                )}
+                                                                className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#E6A6BA]/60 font-bold text-[#F4DCE3] transition hover:bg-white/10 hover:text-white ${
+                                                                    compact
+                                                                        ? 'h-9 px-2 text-[10px]'
+                                                                        : 'col-span-2 h-10 px-3 text-xs'
+                                                                }`}
+                                                            >
+                                                                <Eye className="size-3.5 shrink-0" />
+                                                                <span>View Details</span>
+                                                            </Link>
+                                                        </div>
+                                                    ) : (
+                                                        <Link
+                                                            href={route(
+                                                                routes.show,
+                                                                row.id as string | number,
+                                                            )}
+                                                            className={`inline-flex items-center gap-1 font-semibold text-[#E6A6BA] transition hover:text-white ${
+                                                                compact
+                                                                    ? 'text-xs'
+                                                                    : 'text-sm'
+                                                            }`}
+                                                        >
+                                                            View details
+                                                            <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                                                        </Link>
+                                                    )}
                                                 </div>
                                             </div>
                                         </article>
@@ -734,17 +957,141 @@ export default function ResourceIndex({
                             </div>
                         )}
                     </section>
+                ) : isAuthorResource ? (
+                    /* Authors Page - Author Cards */
+                    <section>
+                        {rows.length > 0 ? (
+                            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                                {rows.map((row, index) => {
+                                    const authorName = String(
+                                        row.name ??
+                                            row.author_name ??
+                                            'Unknown Author',
+                                    );
+
+                                    const biography = String(
+                                        getValue(row, 'profile.bio') ??
+                                            getValue(row, 'author_profile.bio') ??
+                                            row.bio ??
+                                            'No biography available for this author yet.',
+                                    );
+
+                                    const initials = authorName
+                                        .split(' ')
+                                        .filter(Boolean)
+                                        .slice(0, 2)
+                                        .map((part) =>
+                                            part.charAt(0).toUpperCase(),
+                                        )
+                                        .join('');
+
+                                    return (
+                                        <article
+                                            key={String(row.id ?? index)}
+                                            className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#8E5368]/30 bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#A3264B]/50 hover:shadow-lg"
+                                        >
+                                            {/* Decorative Header */}
+                                            <div className="relative h-28 overflow-hidden bg-gradient-to-br from-[#541F32] via-[#762F43] to-[#A3264B]">
+                                                <div className="absolute -right-8 -top-12 size-40 rounded-full border-[18px] border-white/5" />
+                                                <div className="absolute -bottom-16 -left-8 size-40 rounded-full border border-white/10" />
+                                                <div className="absolute right-12 top-5 size-16 rounded-full bg-white/5 blur-xl" />
+
+                                                <div className="absolute left-5 top-5">
+                                                    <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/90 backdrop-blur-sm">
+                                                        ABCL Author
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Author Avatar */}
+                                            <div className="relative z-10 -mt-12 px-5">
+                                                <div className="flex size-24 items-center justify-center rounded-2xl border-4 border-card bg-gradient-to-br from-[#FCE9ED] to-[#E6A6BA] text-3xl font-bold text-[#541F32] shadow-md">
+                                                    {initials || 'A'}
+                                                </div>
+                                            </div>
+
+                                            {/* Author Information */}
+                                            <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+                                                <div>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+                                                        Library Contributor
+                                                    </p>
+
+                                                    <h3 className="mt-1 break-words font-serif text-xl font-semibold text-card-foreground">
+                                                        {authorName}
+                                                    </h3>
+
+                                                    <div className="mt-3 h-px w-12 bg-[#A3264B]/60" />
+
+                                                    <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                        Biography
+                                                    </p>
+
+                                                    <p className="mt-2 min-h-[4.5rem] whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">
+                                                        {biography.length > 180
+                                                            ? `${biography.slice(0, 180).trim()}...`
+                                                            : biography}
+                                                    </p>
+                                                </div>
+
+                                                {/* Author Actions */}
+                                                <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+                                                    <span className="text-xs text-muted-foreground">
+                                                        Author profile
+                                                    </span>
+
+                                                    <ActionButtons row={row} />
+                                                </div>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <div className="rounded-3xl border border-dashed border-border bg-card px-6 py-16 text-center">
+                                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                                    <BookOpen className="size-7" />
+                                </div>
+
+                                <h3 className="mt-5 font-serif text-2xl text-foreground">
+                                    No authors found
+                                </h3>
+
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                    Try another search or add a new author to your library.
+                                </p>
+                            </div>
+                        )}
+                    </section>
                 ) : (
                     /* Generic Resource Table */
                     <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                         <div className="hidden overflow-x-auto xl:block">
-                            <table className="w-full min-w-[640px] text-left text-sm">
+                            <table
+                                className={`w-full text-left text-sm ${
+                                    isPublisherResource
+                                        ? 'table-fixed'
+                                        : 'min-w-[640px]'
+                                }`}
+                            >
+                                {isPublisherResource && (
+                                    <colgroup>
+                                        <col style={{ width: '28%' }} />
+                                        <col style={{ width: '57%' }} />
+                                        <col style={{ width: '15%' }} />
+                                    </colgroup>
+                                )}
+
                                 <thead className="border-b border-border bg-muted text-muted-foreground">
                                     <tr>
                                         {columns.map((column) => (
                                             <th
                                                 key={column.key}
-                                                className="px-5 py-4 font-semibold"
+                                                className={`px-5 py-4 font-semibold ${
+                                                    isPublisherResource
+                                                        ? 'whitespace-normal'
+                                                        : ''
+                                                }`}
                                             >
                                                 {column.label}
                                             </th>
@@ -765,12 +1112,16 @@ export default function ResourceIndex({
                                             {columns.map((column) => (
                                                 <td
                                                     key={column.key}
-                                                    className="px-5 py-4 text-card-foreground"
+                                                    className={`px-5 py-4 text-card-foreground ${
+                                                        isPublisherResource
+                                                            ? 'min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-6'
+                                                            : ''
+                                                    }`}
                                                 >
                                                     {column.render
                                                         ? column.render(row)
                                                         : (ratingValue(row, column.key) ??
-                                                            cellValue(row, column.key))}
+                                                          cellValue(row, column.key))}
                                                 </td>
                                             ))}
 
@@ -812,11 +1163,11 @@ export default function ResourceIndex({
                                                     {column.label}
                                                 </dt>
 
-                                                <dd className="min-w-0 break-words text-sm text-card-foreground">
+                                                <dd className="min-w-0 break-words text-sm text-card-foreground [overflow-wrap:anywhere]">
                                                     {column.render
                                                         ? column.render(row)
                                                         : (ratingValue(row, column.key) ??
-                                                            cellValue(row, column.key))}
+                                                          cellValue(row, column.key))}
                                                 </dd>
                                             </div>
                                         ))}
@@ -849,10 +1200,11 @@ export default function ResourceIndex({
                                     key={`${link.label}-${index}`}
                                     href={paginationHref(link.url)}
                                     preserveScroll
-                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${link.active
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
-                                        }`}
+                                    className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${
+                                        link.active
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent hover:text-accent-foreground'
+                                    }`}
                                 >
                                     {link.label
                                         .replace(/&laquo;|&raquo;/g, '')

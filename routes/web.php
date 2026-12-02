@@ -85,6 +85,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/borrowing-requests', [BorrowingRequestController::class, 'store'])
             ->name('borrowing-requests.store');
 
+        Route::post('/books/{book}/borrowing-requests', [BorrowingRequestController::class, 'requestBook'])
+            ->whereNumber('book')
+            ->name('borrowing-requests.book');
+
         // Cancel own pending borrowing request
         Route::patch(
             '/borrowing-requests/{borrowingRequest}/cancel',

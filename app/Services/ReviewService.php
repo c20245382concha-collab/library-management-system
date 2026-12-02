@@ -29,9 +29,18 @@ class ReviewService
             ->withQueryString();
     }
 
-    public function getBookOptions(): array
+    public function getBookOptions(?int $userId = null): array
     {
-        return Book::query()
+        $query = Book::query();
+
+        if ($userId !== null) {
+            $query->whereHas('borrowingRequestItems.borrowingRequest', function ($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->whereIn('status', ['borrowed', 'returned']);
+            });
+        }
+
+        return $query
             ->orderBy('title')
             ->get(['id', 'title'])
             ->map(fn ($book) => [

@@ -14,7 +14,8 @@ class AuthorService
         return Author::query()
             ->with('profile')
             ->when($search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%");
+                $search = '%'.mb_strtolower(trim($search)).'%';
+                $query->whereRaw('LOWER(name) LIKE ?', [$search]);
             })
             ->latest()
             ->paginate($perPage)

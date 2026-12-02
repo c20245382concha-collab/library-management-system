@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BorrowingRequest;
 use App\Http\Requests\BookRequest;
 use App\Http\Requests\SearchRequest;
 use App\Models\Book;
@@ -58,25 +59,39 @@ class BookController extends Controller
     {
         $this->bookService->create($request->validated());
 
-        return to_route('books.index')->with('success', 'Book created successfully.');
+        return to_route('books.index')
+            ->with('success', 'Book created successfully.');
     }
 
     public function show(Book $book): Response
-    {
-        $user = Auth::user();
-        $canRequest = $user instanceof User && $user->isMember();
+{
+    $user = Auth::user();
 
-        return Inertia::render('Books/Show', [
-            'book' => $this->bookService->getForShow($book),
-            'canRequest' => $canRequest,
-            'canReview' => $canRequest,
-            'currentUserId' => Auth::id(),
-        ]);
-    }
+    $canRequest = $user instanceof User && $user->isMember();
+
+    $canReview = $canRequest
+        && BorrowingRequest::where('user_id', $user->id)
+            ->whereIn('status', ['borrowed', 'returned'])
+            ->whereHas('items', function ($query) use ($book) {
+                $query->where('book_id', $book->id);
+            })
+            ->exists();
+
+    $canManage = $user instanceof User && $user->isAdmin();
+
+    return Inertia::render('Books/Show', [
+        'book' => $this->bookService->getForShow($book),
+        'canRequest' => $canRequest,
+        'canReview' => $canReview,
+        'canManage' => $canManage,
+        'currentUserId' => Auth::id(),
+    ]);
+}
 
     public function edit(Book $book): Response
     {
         $book = $this->bookService->getForEdit($book);
+
         $options = array_map(
             static fn ($option) => $option->all(),
             $this->bookService->getFormOptions()
@@ -102,15 +117,18 @@ class BookController extends Controller
         ]);
     }
 
-    public function update(BookRequest $request, Book $book): RedirectResponse
-    {
+    public function update(
+        BookRequest $request,
+        Book $book
+    ): RedirectResponse {
         try {
             $this->bookService->update($book, $request->validated());
         } catch (DomainException $exception) {
             return back()->with('error', $exception->getMessage());
         }
 
-        return to_route('books.index')->with('success', 'Book updated successfully.');
+        return to_route('books.index')
+            ->with('success', 'Book updated successfully.');
     }
 
     public function destroy(Book $book): RedirectResponse
@@ -121,6 +139,7 @@ class BookController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        return to_route('books.index')->with('success', 'Book deleted successfully.');
+        return to_route('books.index')
+            ->with('success', 'Book deleted successfully.');
     }
 }

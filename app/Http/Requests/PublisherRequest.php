@@ -24,6 +24,12 @@ class PublisherRequest extends FormRequest
                 Rule::unique('publishers', 'publisher_name')
                     ->ignore($publisher?->id),
             ],
+
+            'description' => [
+                'nullable',
+                'string',
+                'max:5000',
+            ],
         ];
     }
 }

@@ -1,4 +1,3 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
@@ -10,6 +9,7 @@ import {
     Globe,
     Hash,
     Pencil,
+    ShoppingCart,
     Star,
     Trash2,
     UserRound,
@@ -43,13 +43,18 @@ type Props = {
     book: BookDetails;
     canRequest: boolean;
     canReview: boolean;
+    canManage: boolean;
     currentUserId: number | null;
 };
 
 function getCoverImage(value?: string | null) {
     if (!value) return null;
 
-    if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('/')) {
+    if (
+        value.startsWith('http://') ||
+        value.startsWith('https://') ||
+        value.startsWith('/')
+    ) {
         return value;
     }
 
@@ -70,10 +75,12 @@ function DetailItem({
             <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Icon className="size-4" />
             </div>
+
             <div className="min-w-0">
                 <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     {label}
                 </dt>
+
                 <dd className="mt-1 break-words text-sm font-medium text-card-foreground">
                     {value}
                 </dd>
@@ -86,9 +93,20 @@ export default function BookShow({
     book,
     canRequest,
     canReview,
+    canManage,
     currentUserId,
 }: Props) {
-    const requestForm = useForm({ book_id: book.id });
+    const requestForm = useForm<{
+        book_id: number;
+        items?: string;
+    }>({
+        book_id: book.id,
+    });
+
+    const cartForm = useForm<{
+        cart?: string;
+    }>({});
+
     const ownReview = book.reviews.find(
         (review) => review.user_id === currentUserId,
     );
@@ -98,11 +116,28 @@ export default function BookShow({
 
     function requestBook(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        requestForm.post(route('borrowing-requests.store'), {
-            onSuccess: () => router.reload(),
+
+        requestForm.post(route('borrowing-requests.book', book.id));
+    }
+
+    function addToCart() {
+        cartForm.post(route('cart.store', book.id), {
+            preserveScroll: true,
         });
     }
 
+    // Delete book
+    function deleteBook() {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${book.title}"? This action cannot be undone.`,
+        );
+
+        if (!confirmed) return;
+
+        router.delete(route('books.destroy', book.id));
+    }
+
+    // Delete review
     function deleteReview(reviewId: number) {
         if (window.confirm('Are you sure you want to delete your review?')) {
             router.delete(route('reviews.destroy', reviewId), {
@@ -117,14 +152,39 @@ export default function BookShow({
 
             <main className="min-h-screen bg-background px-4 py-6 md:px-8 md:py-10">
                 <div className="mx-auto max-w-6xl space-y-8">
-                    {/* Breadcrumb */}
-                    <Link
-                        href={route('books.index')}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-primary"
-                    >
-                        <ArrowLeft className="size-4" />
-                        Back to book catalogue
-                    </Link>
+                    {/* Breadcrumb and admin actions */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Link
+                            href={route('books.index')}
+                            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-primary"
+                        >
+                            <ArrowLeft className="size-4" />
+                            Back to book catalogue
+                        </Link>
+
+                        {canManage && (
+                            <div className="flex flex-wrap items-center gap-3">
+                                {/* Edit Book */}
+                                <Link
+                                    href={route('books.edit', book.id)}
+                                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#762f43] bg-white px-5 text-sm font-semibold text-[#762f43] shadow-sm transition hover:bg-[#FCE9ED] focus:outline-none focus:ring-2 focus:ring-[#A3264B] focus:ring-offset-2 dark:bg-card dark:text-[#e6a8b8]"
+                                >
+                                    <Pencil className="size-4" />
+                                    Edit Book
+                                </Link>
+
+                                {/* Delete Book */}
+                                <button
+                                    type="button"
+                                    onClick={deleteBook}
+                                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#762f43] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#541F32] focus:outline-none focus:ring-2 focus:ring-[#A3264B] focus:ring-offset-2"
+                                >
+                                    <Trash2 className="size-4" />
+                                    Delete Book
+                                </button>
+                            </div>
+                        )}
+                    </div>
 
                     {/* Book details */}
                     <section className="overflow-hidden rounded-[28px] border border-border bg-card shadow-sm">
@@ -144,10 +204,13 @@ export default function BookShow({
                                         ) : (
                                             <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-[#9b5360] to-[#542936] p-6 text-center text-[#fff8f2]">
                                                 <BookOpen className="mb-6 size-12 opacity-80" />
+
                                                 <div className="h-px w-12 bg-[#e8c9c5]" />
+
                                                 <p className="mt-6 font-serif text-xl font-semibold leading-tight">
                                                     {book.title}
                                                 </p>
+
                                                 <p className="mt-3 text-xs tracking-widest text-[#e8c9c5]">
                                                     ABCL LIBRARY
                                                 </p>
@@ -172,16 +235,17 @@ export default function BookShow({
 
                                     <span
                                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${isAvailable
-                                            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                                            : 'bg-red-500/10 text-red-700 dark:text-red-400'
+                                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                                : 'bg-red-500/10 text-red-700 dark:text-red-400'
                                             }`}
                                     >
                                         <span
                                             className={`size-1.5 rounded-full ${isAvailable
-                                                ? 'bg-emerald-600'
-                                                : 'bg-red-600'
+                                                    ? 'bg-emerald-600'
+                                                    : 'bg-red-600'
                                                 }`}
                                         />
+
                                         {isAvailable
                                             ? 'Available'
                                             : 'Currently unavailable'}
@@ -199,6 +263,7 @@ export default function BookShow({
                                             {book.author?.name ?? 'Unknown author'}
                                         </span>
                                     </p>
+
                                     <p>
                                         Published by{' '}
                                         <span className="font-medium text-foreground">
@@ -229,12 +294,15 @@ export default function BookShow({
                                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                                 Library availability
                                             </p>
+
                                             <p className="mt-1 font-serif text-3xl font-bold text-primary">
                                                 {book.available_copies}
+
                                                 <span className="ml-2 text-sm font-normal text-muted-foreground">
                                                     / {book.total_copies} copies
                                                 </span>
                                             </p>
+
                                             <p className="mt-1 text-xs text-muted-foreground">
                                                 Copies currently available
                                             </p>
@@ -249,8 +317,25 @@ export default function BookShow({
                                         </div>
                                     </div>
 
+                                    {/* Member actions */}
                                     {canRequest && (
-                                        <div className="mt-5 border-t border-border pt-5">
+                                        <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-5">
+                                            <button
+                                                type="button"
+                                                onClick={addToCart}
+                                                disabled={
+                                                    cartForm.processing ||
+                                                    !isAvailable
+                                                }
+                                                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#843d4b] px-6 text-sm font-semibold text-primary shadow-sm transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                <ShoppingCart className="size-4" />
+
+                                                {cartForm.processing
+                                                    ? 'Adding to cart...'
+                                                    : 'Add to cart'}
+                                            </button>
+
                                             <form onSubmit={requestBook}>
                                                 <button
                                                     type="submit"
@@ -261,19 +346,28 @@ export default function BookShow({
                                                     className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#843d4b] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#6d303d] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                                 >
                                                     <BookOpen className="size-4" />
+
                                                     {requestForm.processing
                                                         ? 'Submitting request...'
                                                         : isAvailable
-                                                            ? 'Request to borrow'
+                                                            ? 'Request book'
                                                             : 'Currently unavailable'}
                                                 </button>
 
-                                                {requestForm.errors.book_id && (
-                                                    <p className="mt-2 text-sm text-red-600">
-                                                        {requestForm.errors.book_id}
-                                                    </p>
-                                                )}
+                                                {(requestForm.errors.book_id ||
+                                                    requestForm.errors.items) && (
+                                                        <p className="mt-2 text-sm text-red-600">
+                                                            {requestForm.errors.book_id ||
+                                                                requestForm.errors.items}
+                                                        </p>
+                                                    )}
                                             </form>
+
+                                            {cartForm.errors.cart && (
+                                                <p className="w-full text-sm text-red-600">
+                                                    {cartForm.errors.cart}
+                                                </p>
+                                            )}
                                         </div>
                                     )}
                                 </div>
@@ -288,6 +382,7 @@ export default function BookShow({
                                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                                     About this book
                                 </p>
+
                                 <h2 className="mt-2 font-serif text-2xl font-bold text-card-foreground">
                                     Description
                                 </h2>
@@ -308,6 +403,7 @@ export default function BookShow({
                             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                                 Publication information
                             </p>
+
                             <h2 className="mt-2 font-serif text-2xl font-bold text-card-foreground">
                                 Book specifications
                             </h2>
@@ -318,21 +414,25 @@ export default function BookShow({
                                     label="ISBN"
                                     value={book.isbn || 'Not provided'}
                                 />
+
                                 <DetailItem
                                     icon={BookMarked}
                                     label="Edition"
                                     value={book.edition || 'Not specified'}
                                 />
+
                                 <DetailItem
                                     icon={CalendarDays}
                                     label="Publication year"
                                     value={book.publication_year || 'Not specified'}
                                 />
+
                                 <DetailItem
                                     icon={Globe}
                                     label="Language"
                                     value={book.language}
                                 />
+
                                 <DetailItem
                                     icon={UserRound}
                                     label="Author"
@@ -349,9 +449,11 @@ export default function BookShow({
                                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                                     Reader feedback
                                 </p>
+
                                 <h2 className="mt-2 font-serif text-2xl font-bold text-card-foreground">
                                     Reviews
                                 </h2>
+
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     {book.reviews.length}{' '}
                                     {book.reviews.length === 1
@@ -390,12 +492,13 @@ export default function BookShow({
                                                                 <Star
                                                                     key={index}
                                                                     className={`size-4 ${index < review.stars
-                                                                        ? 'fill-amber-400 text-amber-400'
-                                                                        : 'text-muted-foreground/40'
+                                                                            ? 'fill-amber-400 text-amber-400'
+                                                                            : 'text-muted-foreground/40'
                                                                         }`}
                                                                 />
                                                             ),
                                                         )}
+
                                                         <span className="ml-2 text-sm font-semibold text-foreground">
                                                             {review.stars}/5
                                                         </span>
@@ -453,9 +556,11 @@ export default function BookShow({
                                     <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                                         <Star className="size-5" />
                                     </div>
+
                                     <h3 className="mt-4 font-serif text-lg font-semibold text-card-foreground">
                                         No reviews yet
                                     </h3>
+
                                     <p className="mt-1 text-sm text-muted-foreground">
                                         Be the first to share your thoughts about
                                         this book.

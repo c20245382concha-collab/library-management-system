@@ -11,7 +11,8 @@ class GenreService
     {
         return Genre::query()
             ->when($search, function ($query, $search) {
-                $query->where('genre_name', 'like', "%{$search}%");
+                $search = '%'.mb_strtolower(trim($search)).'%';
+                $query->whereRaw('LOWER(genre_name) LIKE ?', [$search]);
             })
             ->latest()
             ->paginate($perPage)

@@ -19,9 +19,11 @@ class UserService
         return User::query()
             ->with('role')
             ->when($search, function ($query, $search) {
+                $search = '%'.mb_strtolower(trim($search)).'%';
+
                 $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                    $query->whereRaw('LOWER(name) LIKE ?', [$search])
+                        ->orWhereRaw('LOWER(email) LIKE ?', [$search]);
                 });
             })
             ->latest()

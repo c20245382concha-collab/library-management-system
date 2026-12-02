@@ -12,7 +12,12 @@ class PublisherService
     {
         return Publisher::query()
             ->when($search, function ($query, $search) {
-                $query->where('publisher_name', 'like', "%{$search}%");
+                $search = '%' . mb_strtolower(trim($search)) . '%';
+
+                $query->where(function ($query) use ($search) {
+                    $query->whereRaw('LOWER(publisher_name) LIKE ?', [$search])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$search]);
+                });
             })
             ->latest()
             ->paginate($perPage)
@@ -36,7 +41,7 @@ class PublisherService
         try {
             $publisher->delete();
         } catch (QueryException $exception) {
-            if (! str_starts_with((string) $exception->getCode(), '23')) {
+            if (!str_starts_with((string) $exception->getCode(), '23')) {
                 throw $exception;
             }
 
@@ -51,6 +56,9 @@ class PublisherService
     {
         return [
             'publisher_name' => trim(strip_tags($data['publisher_name'])),
+            'description' => isset($data['description'])
+                ? trim(strip_tags($data['description']))
+                : null,
         ];
     }
 }

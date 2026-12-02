@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SearchRequest;
+use App\Models\Book;
 use App\Models\BorrowingRequest;
 use App\Services\BorrowingRequestService;
 use Illuminate\Http\RedirectResponse;
@@ -76,6 +77,20 @@ class BorrowingRequestController extends Controller
                 'success',
                 'Your borrowing request has been submitted successfully.'
             );
+    }
+
+    public function requestBook(Book $book): RedirectResponse
+    {
+        $this->borrowingService->submit(
+            (int) Auth::id(),
+            ['items' => [[
+                'book_id' => $book->id,
+                'quantity' => 1,
+            ]]]
+        );
+
+        return to_route('borrowing-requests.mine')
+            ->with('success', 'Your borrowing request has been submitted successfully.');
     }
 
     /**

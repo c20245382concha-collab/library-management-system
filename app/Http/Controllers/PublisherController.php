@@ -24,7 +24,16 @@ class PublisherController extends Controller
             'items' => $this->publisherService->getAll(
                 search: $request->validated('search')
             ),
-            'columns' => [['key' => 'publisher_name', 'label' => 'Publisher']],
+            'columns' => [
+                [
+                    'key' => 'publisher_name',
+                    'label' => 'Publisher',
+                ],
+                [
+                    'key' => 'description',
+                    'label' => 'Description',
+                ],
+            ],
             'filters' => $request->safe()->only('search'),
         ]);
     }
@@ -41,7 +50,8 @@ class PublisherController extends Controller
     {
         $this->publisherService->create($request->validated());
 
-        return to_route('publishers.index')->with('success', 'Publisher created successfully.');
+        return to_route('publishers.index')
+            ->with('success', 'Publisher created successfully.');
     }
 
     public function show(Publisher $publisher): Response
@@ -49,7 +59,16 @@ class PublisherController extends Controller
         return Inertia::render('Publishers/Show', [
             'title' => 'Publisher',
             'item' => $publisher,
-            'columns' => [['key' => 'publisher_name', 'label' => 'Publisher']],
+            'columns' => [
+                [
+                    'key' => 'publisher_name',
+                    'label' => 'Publisher',
+                ],
+                [
+                    'key' => 'description',
+                    'label' => 'Description',
+                ],
+            ],
         ]);
     }
 
@@ -59,15 +78,21 @@ class PublisherController extends Controller
             'title' => 'Publisher',
             'resource' => 'publishers',
             'recordId' => $publisher->id,
-            'values' => $publisher->only('publisher_name'),
+            'values' => $publisher->only([
+                'publisher_name',
+                'description',
+            ]),
         ]);
     }
 
-    public function update(PublisherRequest $request, Publisher $publisher): RedirectResponse
-    {
+    public function update(
+        PublisherRequest $request,
+        Publisher $publisher
+    ): RedirectResponse {
         $this->publisherService->update($publisher, $request->validated());
 
-        return to_route('publishers.index')->with('success', 'Publisher updated successfully.');
+        return to_route('publishers.index')
+            ->with('success', 'Publisher updated successfully.');
     }
 
     public function destroy(Publisher $publisher): RedirectResponse
@@ -78,6 +103,7 @@ class PublisherController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        return to_route('publishers.index')->with('success', 'Publisher deleted successfully.');
+        return to_route('publishers.index')
+            ->with('success', 'Publisher deleted successfully.');
     }
 }

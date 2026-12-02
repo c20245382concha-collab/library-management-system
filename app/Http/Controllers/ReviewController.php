@@ -37,7 +37,7 @@ class ReviewController extends Controller
             'title' => 'Review',
             'resource' => 'reviews',
             'values' => ['book_id' => $request->validated('book_id') ?? ''],
-            'books' => $this->reviewService->getBookOptions(),
+            'books' => $this->reviewService->getBookOptions((int) Auth::id()),
         ]);
     }
 
