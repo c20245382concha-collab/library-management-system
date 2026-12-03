@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -128,22 +129,14 @@ export default function BookShow({
 
     // Delete book
     function deleteBook() {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${book.title}"? This action cannot be undone.`,
-        );
-
-        if (!confirmed) return;
-
         router.delete(route('books.destroy', book.id));
     }
 
     // Delete review
     function deleteReview(reviewId: number) {
-        if (window.confirm('Are you sure you want to delete your review?')) {
-            router.delete(route('reviews.destroy', reviewId), {
-                onSuccess: () => router.reload(),
-            });
-        }
+        router.delete(route('reviews.destroy', reviewId), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     return (
@@ -174,14 +167,20 @@ export default function BookShow({
                                 </Link>
 
                                 {/* Delete Book */}
-                                <button
-                                    type="button"
-                                    onClick={deleteBook}
-                                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#762f43] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#541F32] focus:outline-none focus:ring-2 focus:ring-[#A3264B] focus:ring-offset-2"
+                                <ConfirmationDialog
+                                    title={`Delete "${book.title}"?`}
+                                    description="This action cannot be undone. Are you sure you want to permanently delete this book?"
+                                    confirmLabel="Delete book"
+                                    onConfirm={deleteBook}
                                 >
-                                    <Trash2 className="size-4" />
-                                    Delete Book
-                                </button>
+                                    <button
+                                        type="button"
+                                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#762f43] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#541F32] focus:outline-none focus:ring-2 focus:ring-[#A3264B] focus:ring-offset-2"
+                                    >
+                                        <Trash2 className="size-4" />
+                                        Delete Book
+                                    </button>
+                                </ConfirmationDialog>
                             </div>
                         )}
                     </div>
@@ -526,19 +525,25 @@ export default function BookShow({
                                                                 <Pencil className="size-4" />
                                                             </Link>
 
-                                                            <button
-                                                                type="button"
-                                                                title="Delete review"
-                                                                aria-label="Delete review"
-                                                                onClick={() =>
+                                                            <ConfirmationDialog
+                                                                title="Delete your review?"
+                                                                description="This action cannot be undone. Are you sure you want to permanently delete your review?"
+                                                                confirmLabel="Delete review"
+                                                                onConfirm={() =>
                                                                     deleteReview(
                                                                         review.id,
                                                                     )
                                                                 }
-                                                                className="flex size-9 items-center justify-center rounded-lg border border-border text-red-600 transition hover:bg-red-500/10"
                                                             >
-                                                                <Trash2 className="size-4" />
-                                                            </button>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Delete review"
+                                                                    aria-label="Delete review"
+                                                                    className="flex size-9 items-center justify-center rounded-lg border border-border text-red-600 transition hover:bg-red-500/10"
+                                                                >
+                                                                    <Trash2 className="size-4" />
+                                                                </button>
+                                                            </ConfirmationDialog>
                                                         </div>
                                                     )}
                                             </div>

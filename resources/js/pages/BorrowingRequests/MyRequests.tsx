@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -221,12 +222,6 @@ export default function MyBorrowingRequests({
     ];
 
     function cancelRequest(requestId: number) {
-        const confirmed = window.confirm(
-            `Are you sure you want to cancel borrowing request #${requestId}? This action cannot be undone.`,
-        );
-
-        if (!confirmed) return;
-
         router.patch(
             route('borrowing-requests.cancel', requestId),
             {},
@@ -348,16 +343,22 @@ export default function MyBorrowingRequests({
 
                                                     {item.status.toLowerCase() ===
                                                         'pending' && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
+                                                            <ConfirmationDialog
+                                                                title={`Cancel request #${item.id}?`}
+                                                                description="This action cannot be undone. Are you sure you want to cancel this borrowing request?"
+                                                                confirmLabel="Cancel request"
+                                                                onConfirm={() =>
                                                                     cancelRequest(item.id)
                                                                 }
-                                                                className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950"
                                                             >
-                                                                <XCircle className="size-4" />
-                                                                Cancel Request
-                                                            </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950"
+                                                                >
+                                                                    <XCircle className="size-4" />
+                                                                    Cancel Request
+                                                                </button>
+                                                            </ConfirmationDialog>
                                                         )}
                                                 </div>
                                             </div>

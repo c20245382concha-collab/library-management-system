@@ -12,6 +12,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SystemReviewController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -57,6 +58,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/system-reviews', [SystemReviewController::class, 'store'])
         ->name('system-reviews.store');
 
+    Route::post('/user-guide/dismiss', function (Request $request) {
+        $request->user()
+            ->forceFill(['has_seen_guide' => true])
+            ->save();
+
+        return back();
+    })->name('user-guide.dismiss');
     /*
     |--------------------------------------------------------------------------
     | Member / Student Routes
@@ -173,5 +181,5 @@ Route::middleware(['auth', 'role:Admin/Librarian'])->group(function () {
         ->name('reviews.index');
 });
 
-require __DIR__.'/settings.php';
-require __DIR__.'/auth.php';
+require __DIR__ . '/settings.php';
+require __DIR__ . '/auth.php';

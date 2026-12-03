@@ -59,6 +59,11 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),
             ],
+
+            'showWelcomeGuide' => fn() =>
+            $request->user()
+                ? ! $request->user()->has_seen_guide
+                : false,
         ]);
     }
 }

@@ -1,5 +1,6 @@
 
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -66,11 +67,9 @@ export default function ResourceShow({
     const recordId = item.id as string | number;
 
     function deleteRecord() {
-        if (window.confirm(`Delete this ${title.toLowerCase()}?`)) {
-            router.delete(route(`${resource}.destroy`, recordId), {
-                onSuccess: () => router.reload(),
-            });
-        }
+        router.delete(route(`${resource}.destroy`, recordId), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     return (
@@ -122,14 +121,20 @@ export default function ResourceShow({
                                     Edit
                                 </Link>
 
-                                <button
-                                    type="button"
-                                    onClick={deleteRecord}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                                <ConfirmationDialog
+                                    title={`Delete this ${title.toLowerCase()}?`}
+                                    description="This action cannot be undone. Are you sure you want to permanently delete this record?"
+                                    confirmLabel="Delete"
+                                    onConfirm={deleteRecord}
                                 >
-                                    <Trash2 className="size-4" />
-                                    Delete
-                                </button>
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                                    >
+                                        <Trash2 className="size-4" />
+                                        Delete
+                                    </button>
+                                </ConfirmationDialog>
                             </div>
                         </div>
                     </section>

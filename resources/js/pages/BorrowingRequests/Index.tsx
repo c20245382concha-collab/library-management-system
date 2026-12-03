@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
@@ -178,18 +179,9 @@ export default function BorrowingRequestsIndex({
         id: number,
         action: 'approve' | 'reject' | 'issue' | 'return',
     ) {
-        const messages = {
-            approve: 'Approve this entire borrowing request?',
-            reject: 'Reject this entire borrowing request?',
-            issue: 'Confirm that all books in this request have been issued?',
-            return: 'Confirm that all books in this request have been returned?',
-        };
-
-        if (window.confirm(messages[action])) {
-            router.patch(route(`borrowing-requests.${action}`, id), {}, {
-                onSuccess: () => router.reload(),
-            });
-        }
+        router.patch(route(`borrowing-requests.${action}`, id), {}, {
+            onSuccess: () => router.reload(),
+        });
     }
 
     const counts = {
@@ -235,50 +227,77 @@ export default function BorrowingRequestsIndex({
             <div className="flex items-center gap-2">
                 {item.status === 'pending' && (
                     <>
-                        <button
-                            type="button"
-                            title="Approve entire request"
-                            aria-label="Approve entire request"
-                            onClick={() => transition(item.id, 'approve')}
-                            className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                        <ConfirmationDialog
+                            title="Approve this request?"
+                            description="Approve this entire borrowing request?"
+                            confirmLabel="Approve"
+                            destructive={false}
+                            onConfirm={() => transition(item.id, 'approve')}
                         >
-                            <Check className="size-4" />
-                        </button>
+                            <button
+                                type="button"
+                                title="Approve entire request"
+                                aria-label="Approve entire request"
+                                className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                            >
+                                <Check className="size-4" />
+                            </button>
+                        </ConfirmationDialog>
 
-                        <button
-                            type="button"
-                            title="Reject entire request"
-                            aria-label="Reject entire request"
-                            onClick={() => transition(item.id, 'reject')}
-                            className="flex size-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50"
+                        <ConfirmationDialog
+                            title="Reject this request?"
+                            description="Reject this entire borrowing request?"
+                            confirmLabel="Reject"
+                            onConfirm={() => transition(item.id, 'reject')}
                         >
-                            <X className="size-4" />
-                        </button>
+                            <button
+                                type="button"
+                                title="Reject entire request"
+                                aria-label="Reject entire request"
+                                className="flex size-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50"
+                            >
+                                <X className="size-4" />
+                            </button>
+                        </ConfirmationDialog>
                     </>
                 )}
 
                 {item.status === 'approved' && (
-                    <button
-                        type="button"
-                        title="Issue all books"
-                        aria-label="Issue all books"
-                        onClick={() => transition(item.id, 'issue')}
-                        className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition hover:bg-primary/20"
+                    <ConfirmationDialog
+                        title="Issue all books?"
+                        description="Confirm that all books in this request have been issued?"
+                        confirmLabel="Issue books"
+                        destructive={false}
+                        onConfirm={() => transition(item.id, 'issue')}
                     >
-                        <Send className="size-4" />
-                    </button>
+                        <button
+                            type="button"
+                            title="Issue all books"
+                            aria-label="Issue all books"
+                            className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition hover:bg-primary/20"
+                        >
+                            <Send className="size-4" />
+                        </button>
+                    </ConfirmationDialog>
                 )}
 
                 {item.status === 'borrowed' && (
-                    <button
-                        type="button"
-                        title="Return all books"
-                        aria-label="Return all books"
-                        onClick={() => transition(item.id, 'return')}
-                        className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                    <ConfirmationDialog
+                        title="Return all books?"
+                        description="Confirm that all books in this request have been returned?"
+                        confirmLabel="Confirm return"
+                        destructive={false}
+                        onConfirm={() => transition(item.id, 'return')}
                     >
-                        <RotateCcw className="size-4" />
-                    </button>
+                        <button
+                            type="button"
+                            title="Return all books"
+                            aria-label="Return all books"
+                            className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                        >
+                            <RotateCcw className="size-4" />
+                        </button>
+                    </ConfirmationDialog>
                 )}
 
                 {!['pending', 'approved', 'borrowed'].includes(item.status) && (

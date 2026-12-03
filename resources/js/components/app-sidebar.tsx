@@ -1,4 +1,3 @@
-
 import { useLayoutEffect, useRef } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -43,69 +42,107 @@ export function AppSidebar() {
 
     const isAdmin = roleName === 'Admin/Librarian';
 
-    const mainNavItems: NavItem[] = [
+    type NavGroup = {
+        title: string;
+        items: NavItem[];
+    };
+
+    const navGroups: NavGroup[] = [
         {
-            title: 'Dashboard',
-            url: '/dashboard',
-            icon: LayoutGrid,
+            title: 'OVERVIEW',
+            items: [
+                {
+                    title: 'Dashboard',
+                    url: '/dashboard',
+                    icon: LayoutGrid,
+                },
+            ],
         },
         {
-            title: 'Books',
-            url: '/books',
-            icon: BookOpen,
+            title: isAdmin ? 'LIBRARY MANAGEMENT' : 'LIBRARY',
+            items: [
+                {
+                    title: 'Books',
+                    url: '/books',
+                    icon: BookOpen,
+                },
+                ...(isAdmin
+                    ? [
+                        {
+                            title: 'Authors',
+                            url: '/authors',
+                            icon: UserRound,
+                        },
+                        {
+                            title: 'Publishers',
+                            url: '/publishers',
+                            icon: FolderOpen,
+                        },
+                        {
+                            title: 'Genres',
+                            url: '/genres',
+                            icon: Tags,
+                        },
+                    ]
+                    : []),
+            ],
         },
         ...(isAdmin
             ? [
                 {
-                    title: 'Authors',
-                    url: '/authors',
-                    icon: UserRound,
-                },
-                {
-                    title: 'Publishers',
-                    url: '/publishers',
-                    icon: FolderOpen,
-                },
-                {
-                    title: 'Genres',
-                    url: '/genres',
-                    icon: Tags,
-                },
-                {
-                    title: 'Users',
-                    url: '/users',
-                    icon: Users,
-                },
-                {
-                    title: 'Borrowing Requests',
-                    url: '/borrowing-requests',
-                    icon: BookPlus,
-                },
-                {
-                    title: 'Reviews',
-                    url: '/reviews',
-                    icon: MessageSquare,
+                    title: 'USER MANAGEMENT',
+                    items: [
+                        {
+                            title: 'Users',
+                            url: '/users',
+                            icon: Users,
+                        },
+                        {
+                            title: 'Borrowing Requests',
+                            url: '/borrowing-requests',
+                            icon: BookPlus,
+                        },
+                    ],
                 },
             ]
             : [
                 {
-                    title: 'My Requests',
-                    url: '/my-borrowing-requests',
-                    icon: BookMarked,
-                },
-                {
-                    title: 'Write a Review',
-                    url: '/reviews/create',
-                    icon: MessageSquare,
+                    title: 'MY ACTIVITIES',
+                    items: [
+                        {
+                            title: 'My Requests',
+                            url: '/my-borrowing-requests',
+                            icon: BookMarked,
+                        },
+                    ],
                 },
             ]),
         {
-            title: 'System Reviews',
-            url: '/system-reviews',
-            icon: MessageSquare,
+            title: 'COMMUNITY',
+            items: [
+                ...(isAdmin
+                    ? [
+                        {
+                            title: 'Book Reviews',
+                            url: '/reviews',
+                            icon: MessageSquare,
+                        },
+                    ]
+                    : [
+                        {
+                            title: 'Write a Book Review',
+                            url: '/reviews/create',
+                            icon: MessageSquare,
+                        },
+                    ]),
+                {
+                    title: 'System Reviews',
+                    url: '/system-reviews',
+                    icon: MessageSquare,
+                },
+            ],
         },
     ];
-
     useLayoutEffect(() => {
         const element = sidebarContentRef.current;
 
@@ -137,26 +174,64 @@ export function AppSidebar() {
         <Sidebar
             collapsible="icon"
             variant="inset"
-            className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
+            className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm"
         >
-            <SidebarHeader>
+            {/* BRAND HEADER */}
+            <SidebarHeader
+                className="border-b border-sidebar-border bg-sidebar px-4 py-5 group-data-[collapsible=icon]:px-2"
+            >
                 <AppLogo />
             </SidebarHeader>
 
+            {/* NAVIGATION */}
             <SidebarContent
                 ref={sidebarContentRef}
-                className="overflow-y-auto px-2 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex-1 overflow-y-auto bg-sidebar px-3 py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {!isAdmin && (
                     <Link
                         href="/cart"
-                        className="group mb-3 flex items-center gap-3 rounded-xl border border-sidebar-border bg-sidebar-accent/50 px-3 py-3 text-sm font-semibold text-sidebar-foreground transition hover:bg-sidebar-accent"
+                        className="
+                            group relative mb-5 flex items-center gap-3
+                            rounded-xl border border-sidebar-border
+                            bg-card px-3 py-3
+                            text-sm font-semibold text-card-foreground
+                            shadow-sm transition-all duration-200
+                            hover:-translate-y-0.5
+                            hover:border-sidebar-primary/40
+                            hover:bg-sidebar-accent
+                            hover:text-sidebar-accent-foreground
+                            hover:shadow-md
+                            focus-visible:outline-none
+                            focus-visible:ring-2
+                            focus-visible:ring-sidebar-ring
+                            group-data-[collapsible=icon]:justify-center
+                            group-data-[collapsible=icon]:px-0
+                        "
                     >
-                        <span className="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#541F32] text-white">
+                        <span
+                            className="
+                                relative flex size-10 shrink-0
+                                items-center justify-center
+                                rounded-xl bg-sidebar-primary
+                                text-sidebar-primary-foreground shadow-sm
+                                transition-transform duration-200
+                                group-hover:scale-105
+                            "
+                        >
                             <ShoppingCart className="size-5" />
 
                             {cart.totalItems > 0 && (
-                                <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full border-2 border-sidebar bg-[#A3264B] text-[10px] font-bold text-white">
+                                <span
+                                    className="
+                                        absolute -right-2 -top-2
+                                        flex size-5 items-center
+                                        justify-center rounded-full
+                                        border-2 border-sidebar
+                                        bg-sidebar-primary
+                                        text-[10px] font-bold text-sidebar-primary-foreground
+                                    "
+                                >
                                     {cart.totalItems > 99
                                         ? '99+'
                                         : cart.totalItems}
@@ -164,14 +239,19 @@ export function AppSidebar() {
                             )}
                         </span>
 
-                        <span className="flex-1">My Cart</span>
+                        <span className="flex-1 group-data-[collapsible=icon]:hidden">
+                            My Cart
+                        </span>
                     </Link>
                 )}
 
-                <NavMain items={mainNavItems} />
+                <NavMain groups={navGroups} />
             </SidebarContent>
 
-            <SidebarFooter>
+            {/* FOOTER */}
+            <SidebarFooter
+                className="border-t border-sidebar-border bg-sidebar px-3 py-3"
+            >
                 <NavFooter items={[]} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>

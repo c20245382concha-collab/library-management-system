@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -75,16 +76,10 @@ export default function CartIndex({
     }
 
     function removeItem(item: CartItem) {
-        if (
-            window.confirm(
-                `Remove "${item.book.title}" from your cart?`,
-            )
-        ) {
-            router.delete(route('cart.destroy', item.id), {
-                preserveScroll: true,
-                onSuccess: () => router.reload(),
-            });
-        }
+        router.delete(route('cart.destroy', item.id), {
+            preserveScroll: true,
+            onSuccess: () => router.reload(),
+        });
     }
 
     function submitRequest() {
@@ -92,20 +87,14 @@ export default function CartIndex({
             return;
         }
 
-        if (
-            window.confirm(
-                'Submit all books in your cart as one borrowing request?',
-            )
-        ) {
-            router.post(
-                route('borrowing-requests.store'),
-                {},
-                {
-                    preserveScroll: true,
-                    onSuccess: () => router.reload(),
-                },
-            );
-        }
+        router.post(
+            route('borrowing-requests.store'),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => router.reload(),
+            },
+        );
     }
 
     return (
@@ -297,14 +286,20 @@ export default function CartIndex({
                                                 </div>
                                             </div>
 
-                                            <button
-                                                type="button"
-                                                onClick={() => removeItem(item)}
-                                                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
+                                            <ConfirmationDialog
+                                                title={`Remove "${book.title}"?`}
+                                                description="This will remove the book from your cart. You can add it again later."
+                                                confirmLabel="Remove"
+                                                onConfirm={() => removeItem(item)}
                                             >
-                                                <Trash2 className="size-4" />
-                                                Remove
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
+                                                >
+                                                    <Trash2 className="size-4" />
+                                                    Remove
+                                                </button>
+                                            </ConfirmationDialog>
                                         </div>
                                     </article>
                                 );
@@ -351,14 +346,21 @@ export default function CartIndex({
                                 </p>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={submitRequest}
-                                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#541F32] px-4 text-sm font-semibold text-white transition hover:bg-[#762F43]"
+                            <ConfirmationDialog
+                                title="Submit your borrowing request?"
+                                description="All books in your cart will be sent together as one request for librarian approval."
+                                confirmLabel="Submit request"
+                                destructive={false}
+                                onConfirm={submitRequest}
                             >
-                                <ShoppingCart className="size-4" />
-                                Submit Borrowing Request
-                            </button>
+                                <button
+                                    type="button"
+                                    className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#541F32] px-4 text-sm font-semibold text-white transition hover:bg-[#762F43]"
+                                >
+                                    <ShoppingCart className="size-4" />
+                                    Submit Borrowing Request
+                                </button>
+                            </ConfirmationDialog>
 
                             <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
                                 Adding books to your cart does not reserve

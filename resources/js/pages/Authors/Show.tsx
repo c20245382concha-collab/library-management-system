@@ -1,5 +1,6 @@
 
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, BookOpen, CalendarDays, Pencil, Trash2, UserRound } from 'lucide-react';
 
@@ -16,11 +17,9 @@ interface Author {
 
 export default function AuthorShow({ author }: { author: Author }) {
     function deleteAuthor() {
-        if (window.confirm(`Delete ${author.name}?`)) {
-            router.delete(route('authors.destroy', author.id), {
-                onSuccess: () => router.reload(),
-            });
-        }
+        router.delete(route('authors.destroy', author.id), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     return (
@@ -70,14 +69,20 @@ export default function AuthorShow({ author }: { author: Author }) {
                                     Edit
                                 </Link>
 
-                                <button
-                                    type="button"
-                                    onClick={deleteAuthor}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                                <ConfirmationDialog
+                                    title={`Delete ${author.name}?`}
+                                    description="This action cannot be undone. Are you sure you want to permanently delete this author?"
+                                    confirmLabel="Delete"
+                                    onConfirm={deleteAuthor}
                                 >
-                                    <Trash2 className="size-4" />
-                                    Delete
-                                </button>
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                                    >
+                                        <Trash2 className="size-4" />
+                                        Delete
+                                    </button>
+                                </ConfirmationDialog>
                             </div>
                         </div>
                     </section>

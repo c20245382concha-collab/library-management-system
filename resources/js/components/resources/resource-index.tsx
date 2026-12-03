@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { paginationHref } from '@/lib/pagination';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -308,13 +309,9 @@ export default function ResourceIndex({
             return;
         }
 
-        const resourceName = title.toLowerCase().replace(/s$/, '');
-
-        if (window.confirm(`Delete this ${resourceName}?`)) {
-            router.delete(route(routes.delete, id), {
-                onSuccess: () => router.reload(),
-            });
-        }
+        router.delete(route(routes.delete, id), {
+            onSuccess: () => router.reload(),
+        });
     }
 
     function addToCart(id: unknown) {
@@ -376,15 +373,21 @@ export default function ResourceIndex({
                             </Link>
                         )}
 
-                        <button
-                            type="button"
-                            aria-label={`Delete ${title}`}
-                            title="Delete"
-                            onClick={() => deleteItem(row.id)}
-                            className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                        <ConfirmationDialog
+                            title={`Delete this ${title.toLowerCase().replace(/s$/, '')}?`}
+                            description="This action cannot be undone. Are you sure you want to permanently delete this record?"
+                            confirmLabel="Delete"
+                            onConfirm={() => deleteItem(row.id)}
                         >
-                            <Trash2 className="size-4" />
-                        </button>
+                            <button
+                                type="button"
+                                aria-label={`Delete ${title}`}
+                                title="Delete"
+                                className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                            >
+                                <Trash2 className="size-4" />
+                            </button>
+                        </ConfirmationDialog>
                     </>
                 )}
             </div>
