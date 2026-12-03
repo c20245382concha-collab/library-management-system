@@ -47,6 +47,14 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('genre')
         ->name('genres.show');
 
+    // Authors - View only
+    Route::get('/authors', [AuthorController::class, 'index'])
+        ->name('authors.index');
+
+    Route::get('/authors/{author}', [AuthorController::class, 'show'])
+        ->whereNumber('author')
+        ->name('authors.show');
+
     /*
     |--------------------------------------------------------------------------
     | System Reviews
@@ -148,8 +156,9 @@ Route::middleware(['auth', 'role:Admin/Librarian'])->group(function () {
     Route::resource('/books', BookController::class)
         ->except(['index', 'show']);
 
-    // Authors
-    Route::resource('/authors', AuthorController::class);
+    // Authors Management
+    Route::resource('/authors', AuthorController::class)
+        ->except(['index', 'show']);
 
     // Author Profiles
     Route::resource('/author-profiles', AuthorProfileController::class);

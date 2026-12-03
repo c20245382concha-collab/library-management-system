@@ -144,6 +144,7 @@ export type Publisher = {
 export type Genre = {
     id: ID;
     genre_name: string;
+    description?: string | null;
     created_at: DateString;
     updated_at: DateString;
 

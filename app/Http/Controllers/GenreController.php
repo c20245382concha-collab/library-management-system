@@ -28,6 +28,7 @@ class GenreController extends Controller
             ),
             'columns' => [
                 ['key' => 'genre_name', 'label' => 'Genre'],
+                ['key' => 'description', 'label' => 'Description'],
             ],
             'filters' => $request->safe()->only('search'),
             'canManage' => $isAdmin,
@@ -68,6 +69,7 @@ class GenreController extends Controller
             'item' => $genre,
             'columns' => [
                 ['key' => 'genre_name', 'label' => 'Genre'],
+                ['key' => 'description', 'label' => 'Description'],
             ],
             'canManage' => $isAdmin,
         ]);
@@ -81,6 +83,7 @@ class GenreController extends Controller
             'recordId' => $genre->id,
             'values' => $genre->only([
                 'genre_name',
+                'description',
                 'cover_image_url',
             ]),
         ]);

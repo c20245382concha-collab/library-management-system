@@ -13,7 +13,10 @@ class GenreService
             ->when($search, function ($query, $search) {
                 $search = '%'.mb_strtolower(trim($search)).'%';
 
-                $query->whereRaw('LOWER(genre_name) LIKE ?', [$search]);
+                $query->where(function ($query) use ($search) {
+                    $query->whereRaw('LOWER(genre_name) LIKE ?', [$search])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$search]);
+                });
             })
             ->latest()
             ->paginate($perPage)
@@ -41,6 +44,9 @@ class GenreService
     {
         return [
             'genre_name' => trim(strip_tags($data['genre_name'])),
+            'description' => isset($data['description'])
+                ? trim(strip_tags($data['description']))
+                : null,
 
             'cover_image_url' => !empty($data['cover_image_url'])
                 ? trim($data['cover_image_url'])

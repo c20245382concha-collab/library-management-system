@@ -58,13 +58,13 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
             url: '/books',
             icon: BookOpen,
         },
+        {
+            title: 'Authors',
+            url: '/authors',
+            icon: UserRound,
+        },
         ...(isAdmin
             ? [
-                {
-                    title: 'Authors',
-                    url: '/authors',
-                    icon: UserRound,
-                },
                 {
                     title: 'Publishers',
                     url: '/publishers',

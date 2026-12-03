@@ -59,6 +59,22 @@ function formatLabel(label: string) {
     return label.replace(/_/g, ' ');
 }
 
+function getCoverImage(value: unknown): string | null {
+    if (typeof value !== 'string' || !value.trim()) {
+        return null;
+    }
+
+    if (
+        value.startsWith('http://') ||
+        value.startsWith('https://') ||
+        value.startsWith('/')
+    ) {
+        return value;
+    }
+
+    return `/storage/${value}`;
+}
+
 export default function ResourceShow({
     title,
     item,
@@ -218,32 +234,54 @@ export default function ResourceShow({
 
                             {relatedBooks.length > 0 ? (
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    {relatedBooks.map((book) => (
-                                        <Link
-                                            key={String(book.id)}
-                                            href={route('books.show', book.id as string | number)}
-                                            className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
-                                        >
-                                            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-[#762f43] text-white shadow-sm">
-                                                <BookOpen className="size-7" />
-                                            </div>
+                                    {relatedBooks.map((book) => {
+                                        const coverImage = getCoverImage(
+                                            book.cover_image,
+                                        );
 
-                                            <div className="min-w-0 flex-1">
-                                                <h3 className="line-clamp-2 font-serif text-lg font-semibold text-card-foreground transition group-hover:text-primary">
-                                                    {String(book.title ?? 'Untitled')}
-                                                </h3>
-                                                {book.publication_year ? (
-                                                    <p className="mt-2 text-xs text-muted-foreground">
-                                                        Published {String(book.publication_year)}
-                                                    </p>
-                                                ) : null}
-                                            </div>
+                                        return (
+                                            <Link
+                                                key={String(book.id)}
+                                                href={route('books.show', book.id as string | number)}
+                                                className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:p-5"
+                                            >
+                                                <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#762f43] text-white shadow-sm">
+                                                    {coverImage ? (
+                                                        <img
+                                                            src={coverImage}
+                                                            alt={`Cover of ${String(book.title ?? 'book')}`}
+                                                            loading="lazy"
+                                                            className="size-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <BookOpen className="size-7" />
+                                                    )}
+                                                </div>
 
-                                            <span className="text-xl text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary">
-                                                →
-                                            </span>
-                                        </Link>
-                                    ))}
+                                                <div className="min-w-0 flex-1">
+                                                    <h3 className="line-clamp-2 font-serif text-lg font-semibold text-card-foreground transition group-hover:text-primary">
+                                                        {String(book.title ?? 'Untitled')}
+                                                    </h3>
+                                                    {book.author &&
+                                                        typeof book.author === 'object' &&
+                                                        'name' in book.author ? (
+                                                            <p className="mt-1 truncate text-sm text-muted-foreground">
+                                                                {String(book.author.name)}
+                                                            </p>
+                                                        ) : null}
+                                                    {book.publication_year ? (
+                                                        <p className="mt-1 text-xs text-muted-foreground">
+                                                            Published {String(book.publication_year)}
+                                                        </p>
+                                                    ) : null}
+                                                </div>
+
+                                                <span className="text-xl text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary">
+                                                    →
+                                                </span>
+                                            </Link>
+                                        );
+                                    })}
                                 </div>
                             ) : (
                                 <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">

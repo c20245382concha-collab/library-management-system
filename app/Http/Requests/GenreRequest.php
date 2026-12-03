@@ -25,6 +25,12 @@ class GenreRequest extends FormRequest
                     ->ignore($genre?->id),
             ],
 
+            'description' => [
+                'nullable',
+                'string',
+                'max:5000',
+            ],
+
             'cover_image_url' => [
                 'nullable',
                 'url',

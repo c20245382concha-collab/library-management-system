@@ -2,7 +2,7 @@
 import AppLayout from '@/layouts/app-layout';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, BookOpen, CalendarDays, Pencil, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, BookOpen, Pencil, Trash2, UserRound } from 'lucide-react';
 
 interface Author {
     id: number;
@@ -12,10 +12,33 @@ interface Author {
         id: number;
         title: string;
         publication_year: number | null;
+        cover_image: string | null;
     }>;
 }
 
-export default function AuthorShow({ author }: { author: Author }) {
+function getCoverImage(value: string | null): string | null {
+    if (!value?.trim()) {
+        return null;
+    }
+
+    if (
+        value.startsWith('http://') ||
+        value.startsWith('https://') ||
+        value.startsWith('/')
+    ) {
+        return value;
+    }
+
+    return `/storage/${value}`;
+}
+
+export default function AuthorShow({
+    author,
+    canManage = true,
+}: {
+    author: Author;
+    canManage?: boolean;
+}) {
     function deleteAuthor() {
         router.delete(route('authors.destroy', author.id), {
             onSuccess: () => router.reload(),
@@ -60,6 +83,7 @@ export default function AuthorShow({ author }: { author: Author }) {
                                 </div>
                             </div>
 
+                            {canManage && (
                             <div className="flex gap-2">
                                 <Link
                                     href={route('authors.edit', author.id)}
@@ -84,6 +108,7 @@ export default function AuthorShow({ author }: { author: Author }) {
                                     </button>
                                 </ConfirmationDialog>
                             </div>
+                            )}
                         </div>
                     </section>
 
@@ -157,37 +182,49 @@ export default function AuthorShow({ author }: { author: Author }) {
 
                         {author.books.length > 0 ? (
                             <div className="grid gap-4 sm:grid-cols-2">
-                                {author.books.map((book, index) => (
-                                    <Link
-                                        key={book.id}
-                                        href={route('books.show', book.id)}
-                                        className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
-                                    >
-                                        <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-[#762f43] text-white shadow-sm">
-                                            <BookOpen className="size-7" />
-                                        </div>
+                                {author.books.map((book, index) => {
+                                    const coverImage = getCoverImage(book.cover_image);
 
-                                        <div className="min-w-0 flex-1">
-                                            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                                                Book {String(index + 1).padStart(2, '0')}
-                                            </p>
-                                            <h3 className="line-clamp-2 font-serif text-lg font-semibold text-card-foreground transition group-hover:text-primary">
-                                                {book.title}
-                                            </h3>
+                                    return (
+                                        <Link
+                                            key={book.id}
+                                            href={route('books.show', book.id)}
+                                            className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:p-5"
+                                        >
+                                            <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#762f43] text-white shadow-sm">
+                                                {coverImage ? (
+                                                    <img
+                                                        src={coverImage}
+                                                        alt={`Cover of ${book.title}`}
+                                                        loading="lazy"
+                                                        className="size-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <BookOpen className="size-7" />
+                                                )}
+                                            </div>
 
-                                            {book.publication_year && (
-                                                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <CalendarDays className="size-3.5" />
-                                                    {book.publication_year}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                                                    Book {String(index + 1).padStart(2, '0')}
                                                 </p>
-                                            )}
-                                        </div>
+                                                <h3 className="line-clamp-2 font-serif text-lg font-semibold text-card-foreground transition group-hover:text-primary">
+                                                    {book.title}
+                                                </h3>
 
-                                        <span className="text-xl text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary">
-                                            →
-                                        </span>
-                                    </Link>
-                                ))}
+                                                {book.publication_year && (
+                                                    <p className="mt-1 text-xs text-muted-foreground">
+                                                        Published {book.publication_year}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <span className="text-xl text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary">
+                                                →
+                                            </span>
+                                        </Link>
+                                    );
+                                })}
                             </div>
                         ) : (
                             <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">

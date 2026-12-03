@@ -9,6 +9,12 @@ export function getGenreFields(): Field[] {
             placeholder: 'Enter genre name',
         },
         {
+            name: 'description',
+            label: 'Description',
+            type: 'textarea',
+            placeholder: 'Describe this genre',
+        },
+        {
             name: 'cover_image_url',
             label: 'Cover Image URL',
             type: 'url',

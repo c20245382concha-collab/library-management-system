@@ -27,7 +27,7 @@ class AuthorService
         return $author->load([
             'profile',
             'books' => fn ($query) => $query
-                ->select(['id', 'author_id', 'title', 'publication_year'])
+                ->select(['id', 'author_id', 'title', 'publication_year', 'cover_image'])
                 ->orderBy('title'),
         ]);
     }

@@ -1043,7 +1043,20 @@ export default function ResourceIndex({
                                                         Author profile
                                                     </span>
 
-                                                    <ActionButtons row={row} />
+                                                    {!canManage && canShow ? (
+                                                        <Link
+                                                            href={route(
+                                                                routes.show,
+                                                                row.id as string | number,
+                                                            )}
+                                                            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-primary transition hover:bg-accent hover:text-accent-foreground"
+                                                        >
+                                                            View details
+                                                            <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                                                        </Link>
+                                                    ) : (
+                                                        <ActionButtons row={row} />
+                                                    )}
                                                 </div>
                                             </div>
                                         </article>
@@ -1077,6 +1090,10 @@ export default function ResourceIndex({
                                             row.name ??
                                             'Untitled Genre',
                                     );
+                                    const genreDescription =
+                                        typeof row.description === 'string'
+                                            ? row.description
+                                            : '';
 
                                     const genreImage = getCoverImage(
                                         row.cover_image_url,
@@ -1107,15 +1124,33 @@ export default function ResourceIndex({
                                             <div className="pointer-events-none absolute -bottom-16 -left-10 size-40 rounded-full border border-white/10" />
 
                                             {/* Genre Name */}
-                                            <div className="relative z-10 flex min-h-[175px] flex-1 items-end p-5 sm:p-6">
+                                            <div className="relative z-10 flex min-h-[175px] flex-1 flex-col items-start justify-end p-5 sm:p-6">
                                                 <h3 className="w-full break-words font-serif text-xl font-semibold leading-snug text-white drop-shadow-lg sm:text-2xl">
                                                     {genreName}
                                                 </h3>
+                                                {genreDescription && (
+                                                    <p className="mt-2 line-clamp-3 text-sm leading-5 text-white/80">
+                                                        {genreDescription}
+                                                    </p>
+                                                )}
                                             </div>
 
                                             {/* Genre Actions */}
                                             <div className="relative z-10 flex items-center justify-end border-t border-white/15 bg-[#241019]/55 px-4 py-2 backdrop-blur-sm">
-                                                <ActionButtons row={row} />
+                                                {!canManage && canShow ? (
+                                                    <Link
+                                                        href={route(
+                                                            routes.show,
+                                                            row.id as string | number,
+                                                        )}
+                                                        className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+                                                    >
+                                                        View details
+                                                        <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                                                    </Link>
+                                                ) : (
+                                                    <ActionButtons row={row} />
+                                                )}
                                             </div>
                                         </article>
                                     );

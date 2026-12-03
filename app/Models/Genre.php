@@ -9,6 +9,7 @@ class Genre extends Model
 {
     protected $fillable = [
         'genre_name',
+        'description',
         'cover_image_url',
     ];
 

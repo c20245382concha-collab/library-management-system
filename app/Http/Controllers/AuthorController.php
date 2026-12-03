@@ -8,6 +8,7 @@ use App\Models\Author;
 use App\Services\AuthorService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +20,8 @@ class AuthorController extends Controller
 
     public function index(SearchRequest $request): Response
     {
+        $isAdmin = $request->user()?->role?->role_name === 'Admin/Librarian';
+
         return Inertia::render('Authors/Index', [
             'title' => 'Authors',
             'items' => $this->authorService->getAll(
@@ -29,6 +32,10 @@ class AuthorController extends Controller
                 ['key' => 'profile.bio', 'label' => 'Biography'],
             ],
             'filters' => $request->safe()->only('search'),
+            'canManage' => $isAdmin,
+            'canCreate' => $isAdmin,
+            'canEdit' => $isAdmin,
+            'canShow' => true,
         ]);
     }
 
@@ -47,13 +54,15 @@ class AuthorController extends Controller
         return to_route('authors.index')->with('success', 'Author created successfully.');
     }
 
-    public function show(Author $author): Response
+    public function show(Request $request, Author $author): Response
     {
         $author = $this->authorService->getForShow($author);
+        $isAdmin = $request->user()?->role?->role_name === 'Admin/Librarian';
 
         return Inertia::render('Authors/Show', [
             'title' => 'Author',
             'author' => $author,
+            'canManage' => $isAdmin,
         ]);
     }
 

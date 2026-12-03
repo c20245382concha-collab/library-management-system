@@ -71,17 +71,17 @@ export function AppSidebar() {
                 ...(isAdmin
                     ? [
                         {
-                            title: 'Authors',
-                            url: '/authors',
-                            icon: UserRound,
-                        },
-                        {
                             title: 'Publishers',
                             url: '/publishers',
                             icon: FolderOpen,
                         },
                     ]
                     : []),
+                {
+                    title: 'Authors',
+                    url: '/authors',
+                    icon: UserRound,
+                },
                 {
                     title: 'Genres',
                     url: '/genres',
