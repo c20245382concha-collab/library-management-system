@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 class UserService
 {
     public function getAll(
-        int $perPage = 10,
+        int $perPage = 12,
         ?string $search = null
     ): LengthAwarePaginator {
         return User::query()

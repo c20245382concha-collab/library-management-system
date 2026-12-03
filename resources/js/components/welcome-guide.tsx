@@ -37,24 +37,24 @@ export function WelcomeGuide() {
         },
         ...(isAdmin
             ? [
-                  {
-                      title: 'Manage the library',
-                      description: 'Use the sidebar to manage books, authors, publishers, genres, and members.',
-                      icon: ShieldCheck,
-                  },
-                  {
-                      title: 'Process requests',
-                      description: 'Review borrowing requests and update them as books are issued or returned.',
-                      icon: BookMarked,
-                  },
-              ]
+                {
+                    title: 'Manage the library',
+                    description: 'Use the sidebar to manage books, authors, publishers, genres, and members.',
+                    icon: ShieldCheck,
+                },
+                {
+                    title: 'Process requests',
+                    description: 'Review borrowing requests and update them as books are issued or returned.',
+                    icon: BookMarked,
+                },
+            ]
             : [
-                  {
-                      title: 'Borrow books',
-                      description: 'Add books to your cart, submit a borrowing request, and follow its status in My Requests.',
-                      icon: ShoppingCart,
-                  },
-              ]),
+                {
+                    title: 'Borrow books',
+                    description: 'Add books to your cart, submit a borrowing request, and follow its status in My Requests.',
+                    icon: ShoppingCart,
+                },
+            ]),
         {
             title: 'Your account',
             description: 'Open your profile menu at the bottom of the sidebar to manage your account or sign out.',
@@ -78,47 +78,66 @@ export function WelcomeGuide() {
         );
     }
 
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="border-border bg-card text-card-foreground max-w-xl rounded-2xl p-6 shadow-2xl sm:p-8">
-                <div className="flex items-start gap-4 pr-6">
-                    <div className="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-2xl">
-                        <LayoutDashboard className="size-6" />
-                    </div>
-                    <div className="space-y-2">
-                        <DialogTitle className="font-serif text-2xl">
-                            {showWelcomeGuide ? 'Welcome to your library' : 'ABCL Library guide'}
-                        </DialogTitle>
-                        <DialogDescription className="leading-6">
-                            {isAdmin
-                                ? 'Here are a few tips for managing the library and helping members.'
-                                : 'Here are a few tips to help you find and borrow books.'}
-                        </DialogDescription>
-                    </div>
-                </div>
+            <DialogContent className="border-border bg-card text-card-foreground flex max-h-[85dvh] max-w-xl flex-col overflow-hidden rounded-2xl p-0 shadow-2xl">
 
-                <div className="mt-2 grid gap-3">
-                    {guideSections.map(({ title, description, icon: Icon }) => (
-                        <div key={title} className="border-border bg-background flex gap-3 rounded-xl border p-4">
-                            <div className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
-                                <Icon className="size-4" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-semibold">{title}</h3>
-                                <p className="text-muted-foreground mt-1 text-sm leading-5">{description}</p>
-                            </div>
+                {/* Scrollable content */}
+                <div className="min-h-0 flex-1 overflow-y-auto p-6 sm:p-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+
+                    <div className="flex items-start gap-4 pr-6">
+                        <div className="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-2xl">
+                            <LayoutDashboard className="size-6" />
                         </div>
-                    ))}
+
+                        <div className="space-y-2">
+                            <DialogTitle className="font-serif text-2xl">
+                                {showWelcomeGuide ? 'Welcome to your library' : 'ABCL Library guide'}
+                            </DialogTitle>
+
+                            <DialogDescription className="leading-6">
+                                {isAdmin
+                                    ? 'Here are a few tips for managing the library and helping members.'
+                                    : 'Here are a few tips to help you find and borrow books.'}
+                            </DialogDescription>
+                        </div>
+                    </div>
+
+                    <div className="mt-6 grid gap-3">
+                        {guideSections.map(({ title, description, icon: Icon }) => (
+                            <div
+                                key={title}
+                                className="border-border bg-background flex gap-3 rounded-xl border p-4"
+                            >
+                                <div className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+                                    <Icon className="size-4" />
+                                </div>
+
+                                <div>
+                                    <h3 className="text-sm font-semibold">{title}</h3>
+                                    <p className="text-muted-foreground mt-1 text-sm leading-5">
+                                        {description}
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <p className="text-muted-foreground mt-5 text-sm">
+                        You can reopen this guide anytime with the ? button in the top bar.
+                    </p>
                 </div>
 
-                <p className="text-muted-foreground text-sm">You can reopen this guide anytime with the ? button in the top bar.</p>
-
-                <DialogFooter>
+                {/* Footer stays visible */}
+                <DialogFooter className="border-border shrink-0 border-t px-6 py-4 sm:px-8">
                     <Button type="button" onClick={finishGuide}>
                         {showWelcomeGuide ? 'Get started' : 'Close guide'}
                     </Button>
                 </DialogFooter>
+
             </DialogContent>
         </Dialog>
     );
+
 }

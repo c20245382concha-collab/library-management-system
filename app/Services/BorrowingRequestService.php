@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 class BorrowingRequestService
 {
     public function getAll(
-        int $perPage = 10,
+        int $perPage = 12,
         ?string $search = null
     ): LengthAwarePaginator {
         $search = $search !== null ? trim($search) : null;
@@ -49,7 +49,7 @@ class BorrowingRequestService
 
     public function getUserRequests(
         int $userId,
-        int $perPage = 10
+        int $perPage = 12
     ): LengthAwarePaginator {
         return BorrowingRequest::query()
             ->with([

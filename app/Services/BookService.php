@@ -13,7 +13,7 @@ use Illuminate\Database\QueryException;
 class BookService
 {
     public function getAll(
-        int $perPage = 10,
+        int $perPage = 12,
         ?string $search = null
     ): LengthAwarePaginator {
         return Book::query()

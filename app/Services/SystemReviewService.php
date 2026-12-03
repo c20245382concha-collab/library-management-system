@@ -6,7 +6,7 @@ use App\Models\SystemReview;
 
 class SystemReviewService
 {
-    public function paginate(?string $search = null, int $perPage = 10)
+    public function paginate(?string $search = null, int $perPage = 12)
     {
         return SystemReview::query()
             ->when($search, function ($query, $search) {

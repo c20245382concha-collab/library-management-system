@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class AuthorService
 {
-    public function getAll(int $perPage = 10, ?string $search = null): LengthAwarePaginator
+    public function getAll(int $perPage = 12, ?string $search = null): LengthAwarePaginator
     {
         return Author::query()
             ->with('profile')

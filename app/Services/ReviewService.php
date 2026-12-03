@@ -8,7 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ReviewService
 {
-    public function getAll(int $perPage = 10): LengthAwarePaginator
+    public function getAll(int $perPage = 12): LengthAwarePaginator
     {
         return Review::query()
             ->with(['user', 'book'])
@@ -19,7 +19,7 @@ class ReviewService
 
     public function getBookReviews(
         int $bookId,
-        int $perPage = 10
+        int $perPage = 12
     ): LengthAwarePaginator {
         return Review::query()
             ->with('user')

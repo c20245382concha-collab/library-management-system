@@ -18,6 +18,7 @@ export interface ResourceShowProps {
     item: RecordData;
     columns: Array<{ key: string; label: string }>;
     resource: string;
+    canManage?: boolean;
 }
 
 function valueAt(record: RecordData, path: string): string {
@@ -63,8 +64,12 @@ export default function ResourceShow({
     item,
     columns,
     resource,
+    canManage = true,
 }: ResourceShowProps) {
     const recordId = item.id as string | number;
+    const relatedBooks = Array.isArray(item.books)
+        ? item.books as Array<RecordData>
+        : [];
 
     function deleteRecord() {
         router.delete(route(`${resource}.destroy`, recordId), {
@@ -112,6 +117,7 @@ export default function ResourceShow({
                                 </div>
                             </div>
 
+                            {canManage && (
                             <div className="flex gap-2">
                                 <Link
                                     href={route(`${resource}.edit`, recordId)}
@@ -136,6 +142,7 @@ export default function ResourceShow({
                                     </button>
                                 </ConfirmationDialog>
                             </div>
+                            )}
                         </div>
                     </section>
 
@@ -191,6 +198,68 @@ export default function ResourceShow({
                             })}
                         </dl>
                     </section>
+
+                    {resource === 'genres' && (
+                        <section className="space-y-4">
+                            <div className="flex flex-wrap items-end justify-between gap-3">
+                                <div>
+                                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                                        Genre Collection
+                                    </p>
+                                    <h2 className="mt-1 font-serif text-2xl font-semibold text-foreground md:text-3xl">
+                                        Books in this Genre
+                                    </h2>
+                                </div>
+
+                                <span className="rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-primary">
+                                    {relatedBooks.length} {relatedBooks.length === 1 ? 'Book' : 'Books'}
+                                </span>
+                            </div>
+
+                            {relatedBooks.length > 0 ? (
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    {relatedBooks.map((book) => (
+                                        <Link
+                                            key={String(book.id)}
+                                            href={route('books.show', book.id as string | number)}
+                                            className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                                        >
+                                            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-[#762f43] text-white shadow-sm">
+                                                <BookOpen className="size-7" />
+                                            </div>
+
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="line-clamp-2 font-serif text-lg font-semibold text-card-foreground transition group-hover:text-primary">
+                                                    {String(book.title ?? 'Untitled')}
+                                                </h3>
+                                                {book.publication_year ? (
+                                                    <p className="mt-2 text-xs text-muted-foreground">
+                                                        Published {String(book.publication_year)}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+
+                                            <span className="text-xl text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary">
+                                                →
+                                            </span>
+                                        </Link>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+                                    <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                                        <BookOpen className="size-7" />
+                                    </div>
+                                    <h3 className="mt-4 font-serif text-lg font-semibold text-card-foreground">
+                                        No books yet
+                                    </h3>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        No books have been added to this genre.
+                                    </p>
+                                </div>
+                            )}
+                        </section>
+                    )}
 
                     {/* Footer */}
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-muted px-6 py-5">

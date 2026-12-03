@@ -39,6 +39,14 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('book')
         ->name('books.show');
 
+    // Genres - View only
+    Route::get('/genres', [GenreController::class, 'index'])
+        ->name('genres.index');
+
+    Route::get('/genres/{genre}', [GenreController::class, 'show'])
+        ->whereNumber('genre')
+        ->name('genres.show');
+
     /*
     |--------------------------------------------------------------------------
     | System Reviews
@@ -149,8 +157,9 @@ Route::middleware(['auth', 'role:Admin/Librarian'])->group(function () {
     // Publishers
     Route::resource('/publishers', PublisherController::class);
 
-    // Genres
-    Route::resource('/genres', GenreController::class);
+    // Genres Management
+    Route::resource('/genres', GenreController::class)
+        ->except(['index', 'show']);
 
     // Users
     Route::resource('/users', UserController::class);

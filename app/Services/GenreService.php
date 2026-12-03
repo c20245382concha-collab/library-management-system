@@ -7,7 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class GenreService
 {
-    public function getAll(int $perPage = 10, ?string $search = null): LengthAwarePaginator
+    public function getAll(int $perPage = 12, ?string $search = null): LengthAwarePaginator
     {
         return Genre::query()
             ->when($search, function ($query, $search) {

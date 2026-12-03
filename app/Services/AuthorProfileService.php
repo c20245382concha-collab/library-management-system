@@ -7,7 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AuthorProfileService
 {
-    public function getAll(int $perPage = 10): LengthAwarePaginator
+    public function getAll(int $perPage = 12): LengthAwarePaginator
     {
         return AuthorProfile::query()
             ->with('author')

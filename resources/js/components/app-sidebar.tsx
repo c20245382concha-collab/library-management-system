@@ -11,6 +11,8 @@ import {
     Tags,
     Users,
     UserRound,
+    Star,
+    MessageSquareDiff,
 } from 'lucide-react';
 
 import AppLogo from '@/components/app-logo';
@@ -78,13 +80,13 @@ export function AppSidebar() {
                             url: '/publishers',
                             icon: FolderOpen,
                         },
-                        {
-                            title: 'Genres',
-                            url: '/genres',
-                            icon: Tags,
-                        },
                     ]
                     : []),
+                {
+                    title: 'Genres',
+                    url: '/genres',
+                    icon: Tags,
+                },
             ],
         },
         ...(isAdmin
@@ -138,7 +140,7 @@ export function AppSidebar() {
                 {
                     title: 'System Reviews',
                     url: '/system-reviews',
-                    icon: MessageSquare,
+                    icon: MessageSquareDiff,
                 },
             ],
         },
@@ -228,8 +230,8 @@ export function AppSidebar() {
                                         flex size-5 items-center
                                         justify-center rounded-full
                                         border-2 border-sidebar
-                                        bg-sidebar-primary
-                                        text-[10px] font-bold text-sidebar-primary-foreground
+                                        bg-red-600
+                                        text-[10px] font-bold text-white
                                     "
                                 >
                                     {cart.totalItems > 99

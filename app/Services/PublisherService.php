@@ -8,7 +8,7 @@ use Illuminate\Database\QueryException;
 
 class PublisherService
 {
-    public function getAll(int $perPage = 10, ?string $search = null): LengthAwarePaginator
+    public function getAll(int $perPage = 12, ?string $search = null): LengthAwarePaginator
     {
         return Publisher::query()
             ->when($search, function ($query, $search) {

@@ -1,3 +1,4 @@
+
 import AppLayout from '@/layouts/app-layout';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { paginationHref } from '@/lib/pagination';
@@ -193,7 +194,7 @@ export default function MyBorrowingRequests({
             label: 'Total Requests',
             value: requests.data.length,
             icon: BookOpen,
-            style: 'bg-primary/10 text-primary',
+            style: 'bg-white/15 text-white',
         },
         {
             label: 'Pending Requests',
@@ -237,25 +238,41 @@ export default function MyBorrowingRequests({
 
             <main className="min-h-screen bg-background px-4 py-7 text-foreground md:px-8 md:py-10">
                 <div className="mx-auto max-w-6xl space-y-8">
-                    {/* Hero */}
-                    <header className="relative overflow-hidden rounded-3xl bg-[#762f43] px-6 py-8 text-white shadow-lg shadow-[#762f43]/10 md:px-9 md:py-10">
-                        <div className="absolute -right-10 -top-20 size-64 rounded-full border-[35px] border-white/5" />
-                        <div className="absolute -bottom-24 right-48 size-52 rounded-full bg-[#a65c70]/20 blur-2xl" />
 
-                        <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-                            <div>
-                                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#e8c5ce]">
-                                    <Library className="size-4" />
+                    {/* Hero Banner - Matching Admin Design */}
+                    <header
+                        className="relative isolate overflow-hidden rounded-[2rem] bg-[#541F32] bg-cover bg-center px-6 py-8 text-white shadow-sm md:px-9 md:py-10"
+                        style={{
+                            backgroundImage: `
+                                linear-gradient(
+                                    90deg,
+                                    rgba(45, 12, 27, 0.96) 0%,
+                                    rgba(84, 31, 50, 0.88) 48%,
+                                    rgba(84, 31, 50, 0.40) 100%
+                                ),
+                                url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85')
+                            `,
+                        }}
+                    >
+                        <div className="absolute -right-10 -top-20 -z-10 size-64 rounded-full border-[35px] border-white/5" />
+
+                        <div className="absolute -bottom-24 right-48 -z-10 size-52 rounded-full bg-[#A3264B]/30 blur-2xl" />
+
+                        <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                            <div className="max-w-2xl">
+                                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#F4C9D2]">
+                                    <BookOpen className="size-4" />
                                     ABCL Library
                                 </div>
 
-                                <h1 className="mt-3 font-serif text-3xl font-bold md:text-4xl">
+                                <h1 className="mt-3 font-serif text-3xl md:text-4xl lg:text-5xl">
                                     My Borrowing Requests
                                 </h1>
 
-                                <p className="mt-2 max-w-xl text-sm leading-6 text-white/70">
+                                <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
                                     Keep track of your book requests, borrowing
-                                    progress, and return schedules all in one place.
+                                    progress, and return schedules all in one
+                                    place.
                                 </p>
                             </div>
 
@@ -270,33 +287,35 @@ export default function MyBorrowingRequests({
                         </div>
                     </header>
 
-                    {/* Statistics */}
+                    {/* Statistics - Dark Burgundy Cards */}
                     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                         {statistics.map((stat) => (
                             <div
                                 key={stat.label}
-                                className="rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                                className="group relative overflow-hidden rounded-2xl border border-border bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:bg-card"
                             >
-                                <div className="flex items-center justify-between">
-                                    <p className="text-sm font-medium text-muted-foreground">
-                                        {stat.label}
-                                    </p>
+                                <div className="relative z-10">
+                                    <div className="flex items-center justify-between">
+                                        <p className="text-sm font-medium text-gray-500 dark:text-muted-foreground">
+                                            {stat.label}
+                                        </p>
 
-                                    <div
-                                        className={`flex size-11 items-center justify-center rounded-xl ${stat.style}`}
-                                    >
-                                        <stat.icon className="size-5" />
+                                        <div
+                                            className={`flex size-11 items-center justify-center rounded-xl ${stat.style}`}
+                                        >
+                                            <stat.icon className="size-5" />
+                                        </div>
                                     </div>
-                                </div>
 
-                                <p className="mt-3 font-serif text-3xl font-bold text-card-foreground">
-                                    {stat.value}
-                                </p>
+                                    <p className="mt-3 font-serif text-3xl font-bold text-[#541F32] dark:text-foreground">
+                                        {stat.value}
+                                    </p>
+                                </div>
                             </div>
                         ))}
                     </section>
 
-                    {/* Request history */}
+                    {/* Original Request History - Unchanged */}
                     <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5 md:p-7">
                             <div>
@@ -326,7 +345,8 @@ export default function MyBorrowingRequests({
                                         className="p-5 transition hover:bg-muted/50 md:p-7"
                                     >
                                         <div className="flex flex-col gap-5">
-                                            {/* Request heading */}
+
+                                            {/* Request Heading */}
                                             <div className="flex flex-wrap items-center justify-between gap-3">
                                                 <div>
                                                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -363,7 +383,7 @@ export default function MyBorrowingRequests({
                                                 </div>
                                             </div>
 
-                                            {/* Requested books */}
+                                            {/* Requested Books */}
                                             <div>
                                                 <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                                     Books in this request
@@ -372,7 +392,7 @@ export default function MyBorrowingRequests({
                                                 <RequestBooks item={item} />
                                             </div>
 
-                                            {/* Request details */}
+                                            {/* Request Details */}
                                             <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
                                                 <div>
                                                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -425,7 +445,7 @@ export default function MyBorrowingRequests({
                             </div>
                         )}
 
-                        {/* Pagination */}
+                        {/* Original Pagination */}
                         {requests.links && requests.data.length > 0 && (
                             <nav
                                 aria-label="Pagination"
@@ -438,8 +458,8 @@ export default function MyBorrowingRequests({
                                             href={paginationHref(link.url)}
                                             preserveScroll
                                             className={`rounded-lg border px-3 py-2 text-sm transition ${link.active
-                                                    ? 'border-primary bg-primary text-primary-foreground'
-                                                    : 'border-border text-muted-foreground hover:bg-muted'
+                                                ? 'border-primary bg-primary text-primary-foreground'
+                                                : 'border-border text-muted-foreground hover:bg-muted'
                                                 }`}
                                         >
                                             {link.label.replace(/&laquo;|&raquo;/g, '').trim()}
