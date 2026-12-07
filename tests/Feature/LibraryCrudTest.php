@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Author;
-use App\Models\AuthorProfile;
 use App\Models\Book;
 use App\Models\BorrowingRequest;
 use App\Models\Genre;
@@ -105,7 +104,7 @@ class LibraryCrudTest extends TestCase
         $this->get(route('authors.show', $author))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Authors/Show')
-                ->where('author.profile.bio', 'American science fiction writer.')
+                ->where('author.bio', 'American science fiction writer.')
                 ->has('author.books', 0));
         $this->put(route('authors.update', $author), [
             'name' => 'Octavia E. Butler',
@@ -113,23 +112,10 @@ class LibraryCrudTest extends TestCase
         ])
             ->assertRedirect(route('authors.index'));
         $this->assertDatabaseHas('authors', ['id' => $author->id, 'name' => 'Octavia E. Butler']);
-        $this->assertDatabaseHas('author_profiles', [
-            'author_id' => $author->id,
+        $this->assertDatabaseHas('authors', [
+            'id' => $author->id,
             'bio' => 'Award-winning science fiction writer.',
         ]);
-
-        $profileAuthor = Author::query()->create(['name' => 'Profile Test Author']);
-        $this->post(route('author-profiles.store'), [
-            'author_id' => $profileAuthor->id,
-            'bio' => 'American science fiction writer.',
-        ])->assertRedirect(route('author-profiles.index'));
-        $profile = AuthorProfile::query()->where('author_id', $profileAuthor->id)->firstOrFail();
-        $this->get(route('author-profiles.show', $profile))
-            ->assertInertia(fn (Assert $page) => $page->component('AuthorProfiles/Show'));
-        $this->put(route('author-profiles.update', $profile), [
-            'author_id' => $profileAuthor->id,
-            'bio' => 'Award-winning science fiction writer.',
-        ])->assertRedirect(route('author-profiles.index'));
 
         $this->post(route('genres.store'), [
             'genre_name' => 'Science Fiction',
@@ -219,8 +205,6 @@ class LibraryCrudTest extends TestCase
         $this->delete(route('users.destroy', $managedUser))->assertRedirect(route('users.index'));
         $this->delete(route('publishers.destroy', $publisher))->assertRedirect(route('publishers.index'));
         $this->delete(route('genres.destroy', $genre))->assertRedirect(route('genres.index'));
-        $this->delete(route('author-profiles.destroy', $profile))->assertRedirect(route('author-profiles.index'));
-        $this->delete(route('authors.destroy', $profileAuthor))->assertRedirect(route('authors.index'));
         $this->delete(route('authors.destroy', $author))->assertRedirect(route('authors.index'));
 
         $this->assertDatabaseMissing('books', ['id' => $book->id]);

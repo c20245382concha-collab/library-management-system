@@ -12,7 +12,6 @@ class AuthorService
     public function getAll(int $perPage = 12, ?string $search = null): LengthAwarePaginator
     {
         return Author::query()
-            ->with('profile')
             ->when($search, function ($query, $search) {
                 $search = '%'.mb_strtolower(trim($search)).'%';
                 $query->whereRaw('LOWER(name) LIKE ?', [$search]);
@@ -25,7 +24,6 @@ class AuthorService
     public function getForShow(Author $author): Author
     {
         return $author->load([
-            'profile',
             'books' => fn ($query) => $query
                 ->select(['id', 'author_id', 'title', 'publication_year', 'cover_image'])
                 ->orderBy('title'),
@@ -34,16 +32,13 @@ class AuthorService
 
     public function getForEdit(Author $author): Author
     {
-        return $author->load('profile');
+        return $author;
     }
 
     public function create(array $data): Author
     {
         return DB::transaction(function () use ($data) {
-            $author = Author::create($this->sanitize($data));
-            $this->saveProfile($author, $data);
-
-            return $author->load('profile');
+            return Author::create($this->sanitize($data));
         });
     }
 
@@ -51,10 +46,9 @@ class AuthorService
     {
         DB::transaction(function () use ($author, $data) {
             $author->update($this->sanitize($data));
-            $this->saveProfile($author, $data);
         });
 
-        return $author->refresh()->load('profile');
+        return $author->refresh();
     }
 
     public function delete(Author $author): void
@@ -77,25 +71,9 @@ class AuthorService
     {
         return [
             'name' => trim(strip_tags($data['name'])),
+            'bio' => isset($data['bio']) && trim($data['bio']) !== ''
+                ? trim(strip_tags($data['bio']))
+                : null,
         ];
-    }
-
-    private function saveProfile(Author $author, array $data): void
-    {
-        if (! array_key_exists('bio', $data)) {
-            return;
-        }
-
-        $bio = isset($data['bio']) && trim($data['bio']) !== ''
-            ? trim(strip_tags($data['bio']))
-            : null;
-
-        if ($bio === null) {
-            $author->profile()->delete();
-
-            return;
-        }
-
-        $author->profile()->updateOrCreate([], ['bio' => $bio]);
     }
 }

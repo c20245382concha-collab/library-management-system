@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('genres', function (Blueprint $table) {
             $table->id();
             $table->string('genre_name')->unique();
+            $table->text('description')->nullable();
+            $table->string('cover_image_url', 2048)->nullable();
             $table->timestamps();
         });
     }

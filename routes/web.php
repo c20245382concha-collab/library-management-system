@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AuthorController;
-use App\Http\Controllers\AuthorProfileController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BorrowingRequestController;
 use App\Http\Controllers\CartController;
@@ -159,9 +158,6 @@ Route::middleware(['auth', 'role:Admin/Librarian'])->group(function () {
     // Authors Management
     Route::resource('/authors', AuthorController::class)
         ->except(['index', 'show']);
-
-    // Author Profiles
-    Route::resource('/author-profiles', AuthorProfileController::class);
 
     // Publishers
     Route::resource('/publishers', PublisherController::class);

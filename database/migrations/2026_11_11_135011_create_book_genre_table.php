@@ -13,10 +13,12 @@ return new class extends Migration
 
             $table->foreignId('book_id')
                 ->constrained('books')
+                ->nullable()
                 ->cascadeOnDelete();
 
             $table->foreignId('genre_id')
                 ->constrained('genres')
+                ->nullable()
                 ->cascadeOnDelete();
 
             $table->timestamps();

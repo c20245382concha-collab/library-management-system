@@ -28,7 +28,6 @@ class DatabaseSeeder extends Seeder
             AuthorSeeder::class,
             PublisherSeeder::class,
             BookSeeder::class,
-            AuthorProfileSeeder::class,
         ]);
     }
 }

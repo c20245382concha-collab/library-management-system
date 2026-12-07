@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('publishers', function (Blueprint $table) {
             $table->id();
             $table->string('publisher_name')->unique();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }

@@ -29,7 +29,7 @@ class AuthorController extends Controller
             ),
             'columns' => [
                 ['key' => 'name', 'label' => 'Name'],
-                ['key' => 'profile.bio', 'label' => 'Biography'],
+                ['key' => 'bio', 'label' => 'Biography'],
             ],
             'filters' => $request->safe()->only('search'),
             'canManage' => $isAdmin,
@@ -74,9 +74,7 @@ class AuthorController extends Controller
             'title' => 'Author',
             'resource' => 'authors',
             'recordId' => $author->id,
-            'values' => $author->only('name') + [
-                'bio' => $author->profile?->bio,
-            ],
+            'values' => $author->only('name', 'bio'),
         ]);
     }
 

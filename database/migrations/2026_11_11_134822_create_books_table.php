@@ -13,10 +13,12 @@ return new class extends Migration
 
             $table->foreignId('author_id')
                 ->constrained('authors')
+                ->nullable()
                 ->restrictOnDelete();
 
             $table->foreignId('publisher_id')
                 ->constrained('publishers')
+                ->nullable()
                 ->restrictOnDelete();
 
             $table->string('title');

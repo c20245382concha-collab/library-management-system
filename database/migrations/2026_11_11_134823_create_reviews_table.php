@@ -13,10 +13,13 @@ return new class extends Migration
 
             $table->foreignId('user_id')
                 ->constrained('users')
+                ->nullable()
                 ->cascadeOnDelete();
 
             $table->foreignId('book_id')
                 ->constrained('books')
+                ->nullable()
+                ->nullable()
                 ->cascadeOnDelete();
 
             $table->unsignedTinyInteger('stars');
